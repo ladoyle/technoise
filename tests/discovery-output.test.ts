@@ -84,6 +84,7 @@ const lastmodOf = (path: string): string | undefined => {
 // segment here is always pagination, and without it these tests would break for a
 // spurious reason the first time an eleventh post pushes /blog/2/ into the build.
 const POST_ROUTE = /^\/blog\/(?!tags\/)(?!\d+\/$)[^/]+\/$/;
+const PROJECT_ROUTE = /^\/projects\/[^/]+\/$/;
 
 describe("sitemap.xml", () => {
   it("lists every indexable page that the build produced", () => {
@@ -559,11 +560,11 @@ describe("the JSON-LD graph each page type publishes", () => {
   });
 });
 
-// Blog-listing covers. Route -> { stem, alt } for each published post whose
+// Listing-card covers. Route -> { stem, alt } for each published post or project whose
 // frontmatter sets `cover`, read from src/content like entriesWithOgImage above.
 const entriesWithCover = new Map<string, { stem: string; alt: string }>();
-{
-  const dir = join(root, "src", "content", "blog");
+for (const [collection, prefix] of [["blog", "/blog/"], ["projects", "/projects/"]] as const) {
+  const dir = join(root, "src", "content", collection);
   for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
     const front = readFileSync(join(dir, file), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
     if (/^draft:\s*true\s*$/m.test(front)) continue;
@@ -571,7 +572,7 @@ const entriesWithCover = new Map<string, { stem: string; alt: string }>();
     const src = block?.match(/^\s+src:\s*(\S+)/m)?.[1];
     if (src) {
       const alt = block!.match(/^\s+alt:\s*"?(.*?)"?\s*$/m)?.[1] ?? "";
-      entriesWithCover.set(`/blog/${file.replace(/\.md$/, "")}/`, {
+      entriesWithCover.set(`${prefix}${file.replace(/\.md$/, "")}/`, {
         stem: src.split("/").pop()!.replace(/\.[^.]+$/, ""),
         alt,
       });
@@ -579,8 +580,36 @@ const entriesWithCover = new Map<string, { stem: string; alt: string }>();
   }
 }
 
-describe("blog-listing covers", () => {
-  const LISTING_ROUTE = /^\/blog\/(?:\d+\/|tags\/[^/]+\/)?$/;
+// One card's cover: a decorative, untabbable duplicate of the title link, 1440x810,
+// avif + webp sources only, the given sizes on every candidate list.
+function expectCoverMarkup(cover: string, href: string, alt: string, stem: string, sizes: string) {
+  const link = cover.match(/^<a [^>]*>/)![0];
+  expect(link).toContain(`href="${href}"`);
+  expect(link).toContain('tabindex="-1"');
+  expect(link).toContain('aria-hidden="true"');
+  const img = cover.match(/<img [^>]*>/)![0];
+  // Astro prints an empty alt as a bare attribute.
+  const altAttr = img.match(/\salt(?:="([^"]*)")?[\s>]/);
+  expect(altAttr, `${href}: img has no alt`).toBeTruthy();
+  expect(altAttr![1] ?? "", href).toBe(alt);
+  expect(img).toContain('width="1440"');
+  expect(img).toContain('height="810"');
+  expect(img).toContain('decoding="async"');
+  expect(img).toContain(`/_astro/${stem}.`);
+  const sources = cover.match(/<source [^>]*>/g) ?? [];
+  expect(sources.map((t) => t.match(/type="([^"]+)"/)?.[1])).toEqual(["image/avif", "image/webp"]);
+  for (const tag of [...sources, img]) {
+    expect(tag).toContain(`sizes="${sizes}"`);
+    const widths = [...tag.matchAll(/ (\d+)w(?:,|")/g)].map((m) => m[1]);
+    expect(widths, href).toEqual(["360", "720", "1080", "1440"]);
+  }
+}
+
+describe("post-listing covers", () => {
+  // The blog listings and the home page; the home page alone loads every cover lazily,
+  // because its hero art is the LCP.
+  const LISTING_ROUTE = /^\/(?:blog\/(?:\d+\/|tags\/[^/]+\/)?)?$/;
+  const SIZES = "(min-width: 48em) 672px, calc(100vw - 80px)";
   const cards = (html: string) =>
     html.split(/<article class="post-card/).slice(1).map((chunk) => ({
       href: chunk.match(/class="post-card__title"[^>]*>\s*<a href="([^"]+)"/)?.[1],
@@ -589,8 +618,9 @@ describe("blog-listing covers", () => {
   const listings = () => pages.filter((p) => LISTING_ROUTE.test(p.route));
 
   it("has covers to check", () => {
-    expect(entriesWithCover.size).toBeGreaterThan(0);
+    expect([...entriesWithCover.keys()].some((route) => POST_ROUTE.test(route))).toBe(true);
     expect(listings().some((p) => p.route === "/blog/")).toBe(true);
+    expect(listings().some((p) => p.route === "/")).toBe(true);
   });
 
   it("puts a cover on exactly the cards whose post sets one, as a decorative, untabbable link", () => {
@@ -601,59 +631,47 @@ describe("blog-listing covers", () => {
           expect(card.cover, `${page.route} ${card.href}`).toBeUndefined();
           continue;
         }
-        const cover = card.cover!;
-        expect(cover, `${page.route} ${card.href}`).toBeTruthy();
-        const link = cover.match(/^<a [^>]*>/)![0];
-        expect(link).toContain(`href="${card.href}"`);
-        expect(link).toContain('tabindex="-1"');
-        expect(link).toContain('aria-hidden="true"');
-        const img = cover.match(/<img [^>]*>/)![0];
-        // Astro prints an empty alt as a bare attribute.
-        const alt = img.match(/\salt(?:="([^"]*)")?[\s>]/);
-        expect(alt, `${card.href}: img has no alt`).toBeTruthy();
-        expect(alt![1] ?? "", card.href).toBe(expected.alt);
-        expect(img).toContain('width="1440"');
-        expect(img).toContain('height="810"');
-        expect(img).toContain('decoding="async"');
-        expect(img).toContain(`/_astro/${expected.stem}.`);
-        const sources = cover.match(/<source [^>]*>/g) ?? [];
-        expect(sources.map((s) => s.match(/type="([^"]+)"/)?.[1])).toEqual(["image/avif", "image/webp"]);
-        for (const tag of [...sources, img]) {
-          expect(tag).toContain('sizes="(min-width: 48em) 672px, calc(100vw - 80px)"');
-          const widths = [...tag.matchAll(/ (\d+)w(?:,|")/g)].map((m) => m[1]);
-          expect(widths, card.href).toEqual(["360", "720", "1080", "1440"]);
-        }
+        expect(card.cover, `${page.route} ${card.href}`).toBeTruthy();
+        expectCoverMarkup(card.cover!, card.href!, expected.alt, expected.stem, SIZES);
       }
     }
   });
 
-  it("loads at most one cover eagerly per page, and only on the first card", () => {
+  it("loads at most one cover eagerly per blog listing, only on the first card, and none on home", () => {
     for (const page of listings()) {
-      const list = cards(page.html);
-      list.forEach((card, i) => {
+      cards(page.html).forEach((card, i) => {
         const loading = card.cover?.match(/<img [^>]*loading="(\w+)"/)?.[1];
-        if (card.cover) expect(loading, `${page.route} card ${i}`).toBe(i === 0 ? "eager" : "lazy");
+        const eager = page.route !== "/" && i === 0;
+        if (card.cover) expect(loading, `${page.route} card ${i}`).toBe(eager ? "eager" : "lazy");
       });
     }
   });
 
-  // D5a: the box is the listing's shape, not the cover's, so a mixed list stays uniform;
-  // home keeps the editorial hairline cards.
-  it("boxes every listing card, cover or not, and no home card", () => {
+  // The box is the listing's shape, not the cover's, so a mixed list stays uniform.
+  it("boxes every listing card, cover or not, home included", () => {
     for (const page of listings()) {
       const classes = [...page.html.matchAll(/<article class="(post-card[^"]*)"/g)].map((m) => m[1]);
       expect(classes.length, page.route).toBeGreaterThan(0);
       for (const c of classes) expect(c.split(/\s+/), page.route).toContain("post-card--boxed");
     }
-    const home = pages.find((p) => p.route === "/")!.html;
-    expect(home).toMatch(/<article class="post-card[ "]/);
-    expect(home).not.toMatch(/<article class="[^"]*post-card--boxed/);
   });
 
-  it("renders no cover on the home page or on any post page", () => {
+  it("keeps the home hero the one eager, high-priority image", () => {
+    const home = pages.find((p) => p.route === "/")!.html;
+    const eager = home.match(/<img [^>]*loading="eager"[^>]*>/g) ?? [];
+    expect(eager).toHaveLength(1);
+    expect(eager[0]).toContain("hero__art");
+    expect(eager[0]).toContain('fetchpriority="high"');
+    expect(home.match(/fetchpriority="high"/g) ?? []).toHaveLength(1);
+  });
+
+  it("renders no card cover and no cover derivative on any post or project page", () => {
     const stems = [...entriesWithCover.values()].map((e) => e.stem);
-    for (const page of pages.filter((p) => p.route === "/" || POST_ROUTE.test(p.route))) {
+    const detail = pages.filter((p) => POST_ROUTE.test(p.route) || PROJECT_ROUTE.test(p.route));
+    expect(detail.some((p) => PROJECT_ROUTE.test(p.route))).toBe(true);
+    for (const page of detail) {
       expect(page.html, page.route).not.toContain('class="post-card__cover"');
+      expect(page.html, page.route).not.toContain('class="project-card__cover"');
       for (const stem of stems) expect(page.html, `${page.route}: ${stem}`).not.toContain(`/_astro/${stem}.`);
     }
   });
@@ -670,6 +688,55 @@ describe("blog-listing covers", () => {
         const { width, height } = await sharp(join(dist, "_astro", name)).metadata();
         expect(Math.abs(height! - Math.round((width! * 9) / 16)), name).toBeLessThanOrEqual(1);
       }
+    }
+  });
+});
+
+// ProjectCard covers on /projects/, the home teaser and the styleguide specimen. No
+// project sets a cover yet, so the styleguide's specimen keeps this from passing empty.
+describe("project-card covers", () => {
+  const ROUTES = ["/projects/", "/", "/styleguide/"];
+  const SIZES = "(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)";
+  const SPECIMEN_STEM = "gmail-with-fastapi-cover";
+  const cards = (html: string) =>
+    html.split(/<article class="project-card/).slice(1).map((chunk) => ({
+      head: chunk,
+      href: chunk.match(/class="project-card__title"[^>]*>\s*<a href="([^"]+)"/)?.[1],
+      cover: chunk.match(/<a class="project-card__cover"[^>]*>[\s\S]*?<\/a>/)?.[0],
+    }));
+  const page = (route: string) => pages.find((p) => p.route === route)!;
+
+  it("has a cover to check on the styleguide, and cards on every route", () => {
+    for (const route of ROUTES) expect(cards(page(route).html).length, route).toBeGreaterThan(0);
+    expect(cards(page("/styleguide/").html).filter((c) => c.cover).length).toBeGreaterThan(0);
+  });
+
+  it("puts the cover first, as a decorative, untabbable duplicate of the title link", () => {
+    for (const route of ROUTES) {
+      for (const card of cards(page(route).html)) {
+        const expected =
+          route === "/styleguide/"
+            ? card.cover && { stem: SPECIMEN_STEM, alt: "" }
+            : entriesWithCover.get(card.href!);
+        if (!expected) {
+          expect(card.cover, `${route} ${card.href}`).toBeUndefined();
+          continue;
+        }
+        expect(card.cover, `${route} ${card.href}`).toBeTruthy();
+        // The cover link is the article's first child.
+        expect(card.head.replace(/^[^>]*>\s*/, ""), `${route} ${card.href}`).toMatch(/^<a class="project-card__cover"/);
+        expectCoverMarkup(card.cover!, card.href!, expected.alt, expected.stem, SIZES);
+      }
+    }
+  });
+
+  it("loads only the first /projects/ cover eagerly, and every other one lazily", () => {
+    for (const route of ROUTES) {
+      cards(page(route).html).forEach((card, i) => {
+        const loading = card.cover?.match(/<img [^>]*loading="(\w+)"/)?.[1];
+        const eager = route === "/projects/" && i === 0;
+        if (card.cover) expect(loading, `${route} card ${i}`).toBe(eager ? "eager" : "lazy");
+      });
     }
   });
 });

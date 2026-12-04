@@ -179,28 +179,28 @@ describe("ogImage, on both collections", () => {
   }
 });
 
-// Card art on blog listings only. Projects parse with zod's default strip, so a
-// stray `cover` there must vanish rather than reach a ProjectCard nobody styled.
-describe("cover, on blog only", () => {
+// Listing-card art, one factory for both collections, so the limits cannot diverge.
+describe("cover, on both collections", () => {
   const src = "../../assets/covers/x-cover.webp";
+  const cases = [
+    ["blog", blog, validPost],
+    ["projects", projects, validProject],
+  ] as const;
 
-  it("is optional, and takes src with or without alt", () => {
-    expect(blog.safeParse(validPost).success).toBe(true);
-    expect(blog.safeParse({ ...validPost, cover: { src } }).success).toBe(true);
-    expect(blog.safeParse({ ...validPost, cover: { src, alt: "Described." } }).success).toBe(true);
-    expect(blog.safeParse({ ...validPost, cover: { src, alt: "x".repeat(200) } }).success).toBe(true);
-  });
+  for (const [name, schema, valid] of cases) {
+    it(`${name}: is optional, and takes src with or without alt`, () => {
+      expect(schema.safeParse(valid).success).toBe(true);
+      expect(schema.safeParse({ ...valid, cover: { src } }).success).toBe(true);
+      expect(schema.safeParse({ ...valid, cover: { src, alt: "Described." } }).success).toBe(true);
+      expect(schema.safeParse({ ...valid, cover: { src, alt: "x".repeat(200) } }).success).toBe(true);
+    });
 
-  it("rejects alt without src, an empty alt, and an alt over 200 characters", () => {
-    expect(blog.safeParse({ ...validPost, cover: { alt: "Described." } }).success).toBe(false);
-    expect(blog.safeParse({ ...validPost, cover: { src, alt: "" } }).success).toBe(false);
-    const long = blog.safeParse({ ...validPost, cover: { src, alt: "x".repeat(201) } });
-    expect(long.success).toBe(false);
-    expect(messages(long)).toMatch(/200 characters/);
-  });
-
-  it("is not a projects field", () => {
-    const result = projects.safeParse({ ...validProject, cover: { src } });
-    expect(result.data ?? {}).not.toHaveProperty("cover");
-  });
+    it(`${name}: rejects alt without src, an empty alt, and an alt over 200 characters`, () => {
+      expect(schema.safeParse({ ...valid, cover: { alt: "Described." } }).success).toBe(false);
+      expect(schema.safeParse({ ...valid, cover: { src, alt: "" } }).success).toBe(false);
+      const long = schema.safeParse({ ...valid, cover: { src, alt: "x".repeat(201) } });
+      expect(long.success).toBe(false);
+      expect(messages(long)).toMatch(/200 characters/);
+    });
+  }
 });
