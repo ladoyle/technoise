@@ -23,7 +23,7 @@ const projects = await getPublishedProjects();
         <p class="projects-empty">No projects yet.</p>
       ) : (
         <div class="projects__grid">
-          {projects.map((project) => (
+          {projects.map((project, i) => (
             <ProjectCard
               title={project.data.title}
               href={`/projects/${project.id}/`}
@@ -31,6 +31,8 @@ const projects = await getPublishedProjects();
               stack={project.data.stack}
               status={project.data.status}
               headingLevel={2}
+              cover={project.data.cover}
+              eager={i === 0}
             />
           ))}
         </div>
