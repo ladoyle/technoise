@@ -93,10 +93,10 @@ lockfile holds exactly one `sharp`, not one marked `optional: true`.
   binary makes the script unnecessary. A new dependency with an install script must be
   decided there explicitly.
 
-## The `48em` hinge, and why it lives in four places
+## The `48em` hinge, and why it lives in several places
 
 `48em` is the site's one responsive hinge, reused deliberately rather than adding a second
-breakpoint to reason about. It carries four responsibilities:
+breakpoint to reason about. It carries five responsibilities:
 
 1. `Header.astro`'s nav collapse.
 2. `Footer.astro`'s inner grid — a two-row `1fr auto` at and above the hinge (brand and the
@@ -107,17 +107,20 @@ breakpoint to reason about. It carries four responsibilities:
    inversion exists because the three-column layout could not hold a horizontal five-link
    run plus the colophon at 768px without both wrapping badly.
 4. Each component's own brand-logo swap.
+5. `PostCard.astro`'s boxed variant, which widens its padding from 16px to 24px, and
+   `ListingLayout.astro`'s gap between boxed cards.
 
 The two components no longer implement (4) the same way. `Footer.astro` still swaps its
 lockup via a `<picture><source media="(min-width: 48em)">` HTML attribute. `Header.astro`
 inlines both lockups and swaps them with a `@media (min-width: 48em)` CSS block over its
 `[data-mark="stacked"]`/`[data-mark="wide"]` elements.
 
-So changing the breakpoint value means editing **three CSS sites plus one HTML attribute**:
-`Header.astro`'s media query, `tokens.css`, `Footer.astro`'s own
-`@media (min-width: 48em)` grid/nav-axis block, and the `media` attribute on the footer's
-`<picture><source>`. `tests/brand-assets.test.ts` pins the footer's `<source media>` value
-to `48em`; there is no equivalent pin for the CSS-side values today.
+So changing the breakpoint value means editing every `48em` site: the `@media` rules in
+`Header.astro`, `tokens.css`, `Footer.astro`, `PostCard.astro` and `ListingLayout.astro`; the
+`media` attribute on the footer's `<picture><source>`; and the `48em` in PostCard's cover
+`sizes` string (`(min-width: 48em) 672px, calc(100vw - 80px)`), which must track the card's
+real inner width or the browser fetches the wrong derivative. `tests/brand-assets.test.ts`
+pins the footer's `<source media>` value; there is no equivalent pin for the other values today.
 
 ## Route-scoped stylesheets
 
@@ -172,6 +175,27 @@ The theme is written inline rather than built with shiki's `createCssVariablesTh
 brings raw hex, and turning highlighting off drops the tabindex. `palette-tokens.test.ts`
 pins each `--code-*` at 4.5:1 on `--surface-sunken`; `build-output.test.ts` pins the
 class-only markup.
+
+## Blog covers
+
+A blog post may set `cover: { src, alt? }`. Projects have no cover. It is listing-card art and
+is kept apart from `ogImage` on purpose: a cover is cropped 16:9 for the card, an OG card is
+1200x630, and `discovery-output` allows an `ogImage` source exactly one shipped derivative.
+
+The source sits in `src/assets/covers/`, never `public/`, and must be EXIF/GPS-free (the
+`nav-contract` scan walks `src/assets`). `PostCard` renders it as a `<Picture>` with
+`fallbackFormat="webp"`, so only avif and webp derivatives ship, no PNG and no original. The
+size rule (at least 1440x720, ratio 1.4-2.1) and the local-file rule run as each page renders,
+in `assertCover` in `src/lib/cover.ts`, for the same reason as the OG rule below. `alt` is
+optional, at most 200 characters, and defaults to `""` because the card's heading sits beside
+the image.
+
+Covers show only inside `PostCard`'s `boxed` variant, used on `/blog/` and the tag archives
+(every card there is boxed, cover or not, so the list stays uniform). The home page keeps
+the unboxed editorial cards and never renders a cover. Only the first card's image loads eager.
+`ListingLayout`'s gap rule assumes every slotted card is boxed; `discovery-output` pins that
+both callers pass `boxed`. The cover contract is pinned in `content-schema`, `content-helpers`
+and `discovery-output`.
 
 ## Per-entry OG images
 

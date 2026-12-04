@@ -64,6 +64,9 @@ tags: [design-systems, astro] # 1–3 tags, lowercase-hyphenated, ≤24 characte
 ogImage: # optional, hand-made card for link previews
   src: ../../assets/og/<file>.webp # ≥1200×630, ratio 1.6–2.1, EXIF-free
   alt: string, 1–420 characters
+cover: # optional, listing-card art for /blog/ only
+  src: ../../assets/covers/<file>.webp # ≥1440×720, ratio 1.4–2.1, EXIF-free
+  alt: string, ≤200 characters # optional, defaults to decorative
 draft: false # optional, defaults to false
 ---
 ```
