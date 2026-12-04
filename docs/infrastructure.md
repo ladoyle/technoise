@@ -84,7 +84,7 @@ lockfile holds exactly one `sharp`, not one marked `optional: true`.
 
 `.npmrc` holds exactly two lines, and no registry or auth line:
 
-- `engine-strict=true` makes the `engines.node` floor (`>=22.23.4`, equal to astro 7.4.2's own
+- `engine-strict=true` makes the `engines.node` floor (`>=22.23.4`, equal to astro 7.4.14's own
   floor) fail `npm install` / `npm ci` with `EBADENGINE` rather than warn.
   `tests/dependency-contract.test.ts` compares the floor against astro's.
 - `strict-allow-scripts=true` makes an install script with no `allowScripts` verdict an error

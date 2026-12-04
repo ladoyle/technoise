@@ -72,7 +72,7 @@ costs a pipeline nobody needed; guessing down ships a structural change with no 
 | | |
 |---|---|
 | Generator | Astro 7, static output, one justified JS island (the header's mobile nav — see [`docs/infrastructure.md`](docs/infrastructure.md)) |
-| Node | floor `>=22.23.4` in `engines` (astro 7.4.2's own floor, enforced at install by `.npmrc` `engine-strict`); `.nvmrc` names the major line (`24`) both workflows build on, pinned by `tests/ci-workflow.test.ts` |
+| Node | floor `>=22.23.4` in `engines` (astro 7.4.14's own floor, enforced at install by `.npmrc` `engine-strict`); `.nvmrc` names the major line (`24`) both workflows build on, pinned by `tests/ci-workflow.test.ts` |
 | Package manager | npm, lockfile committed |
 | Host | GitHub Pages via `.github/workflows/deploy.yml` on push to `master` |
 | CI | `.github/workflows/ci.yml` — `npm ci`, `npx astro check`, `npm test` on every PR and push to `master` |

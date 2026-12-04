@@ -80,7 +80,7 @@ describe("sharp is declared, deduped, and not riding on an optional edge (Issue 
   });
 });
 
-// astro's CLI hard-exits below its own engines floor (7.4.2 hardcodes `>=22.23.4` in
+// astro's CLI hard-exits below its own engines floor (7.4.14 hardcodes `>=22.23.4` in
 // bin/astro.mjs). A package.json floor below it lets `npm ci` succeed under engine-strict
 // on a Node that then cannot run `astro build` — the install gate passes and the build
 // fails, which is the wrong place to learn it.
