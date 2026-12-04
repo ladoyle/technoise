@@ -3,6 +3,11 @@
 // 1440 is the widest derivative the card requests; a smaller source would be
 // upscaled or silently dropped from the srcset. 1.4–2.1 bounds what the 16:9 centre
 // crop can take: at 1.4 it keeps ~79% of the height, at 2.1 ~85% of the width.
+// PostCard and ProjectCard both read the box and widths below so their covers can't drift.
+export const COVER_WIDTH = 1440;
+export const COVER_HEIGHT = 810;
+export const COVER_WIDTHS = [360, 720, 1080, 1440];
+
 export function assertCover(
   field: { src: { width: number; height: number } | string },
   where: string,
