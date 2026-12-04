@@ -113,7 +113,8 @@ technoise/
 ├─ reports/             agent handoff reports (git-ignored)
 ├─ src/
 │  ├─ assets/           astro:assets input — processed and hashed at build, unlike public/;
-│  │                  the About portrait and og/ (per-entry card sources) live here, EXIF-stripped
+│  │                  the About portrait, og/ (per-entry card sources) and covers/ (blog listing
+│  │                  covers) live here, EXIF-stripped
 │  ├─ content.config.ts schema for the collections below (Astro 7 path, not src/content/config.ts)
 │  ├─ content/          blog/ and projects/ — one Markdown file per entry
 │  ├─ components/       reusable, from the component inventory below
@@ -229,8 +230,9 @@ not a gradient in this sense: it paints no colour, only alpha (see
   the footer. Gutters 24px mobile, 48px desktop.
 
 `48em` is the site's one responsive hinge, reused deliberately rather than adding a second
-breakpoint. Changing its value means editing three CSS sites plus one HTML attribute — see
-[`docs/infrastructure.md`](docs/infrastructure.md) before you touch it.
+breakpoint. It sits in several CSS `@media` rules, one HTML `media` attribute and PostCard's
+`sizes` string; [`docs/infrastructure.md`](docs/infrastructure.md) lists every site — read it
+before you touch it.
 
 ### Component inventory
 
@@ -339,6 +341,10 @@ schema in `src/content.config.ts`:
   serve a generated 1200×630 JPEG. The size rule runs as each page renders
   (`assertOgImageSize`/`entryOgImage`), not in the schema: Astro 7's `image()` gives it no
   dimensions. Why: [`docs/infrastructure.md`](docs/infrastructure.md).
+- `cover` is optional and **blog only**: `{ src, alt? }`, listing-card art, kept apart from
+  `ogImage`. Source in `src/assets/covers/`, never `public/`; EXIF/GPS-free; at least 1440×720,
+  ratio 1.4–2.1 (`assertCover`, `src/lib/cover.ts`); `alt` ≤200, default `""`. Shown only in
+  `PostCard`'s `boxed` variant on blog listings. Why: [`docs/infrastructure.md`](docs/infrastructure.md).
 - `draft: true` hides an entry from production builds only; `astro dev` still shows it.
 - Astro renders raw HTML inside Markdown by default, so a `.md` file is as privileged as a
   component. Every file in `src/content/` today is repo-authored and reviewed; if content is

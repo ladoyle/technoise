@@ -52,6 +52,19 @@ const ogImage = (image: SchemaContext["image"]) =>
     })
     .optional();
 
+// Listing-card art, kept apart from ogImage on purpose: a cover is cropped 16:9 for
+// the card and a link preview 1200x630 as JPEG, so one source rarely serves both, and
+// discovery-output allows an ogImage source exactly one shipped derivative — a card
+// rendering it would add avif/webp copies. `alt` is optional because the card's
+// heading sits beside it; the default is alt="". Size and ratio: src/lib/cover.ts.
+const cover = (image: SchemaContext["image"]) =>
+  z
+    .object({
+      src: image(),
+      alt: z.string().min(1).max(200, { error: "cover alt is capped at 200 characters." }).optional(),
+    })
+    .optional();
+
 const blog = defineCollection({
   loader: glob({ base: "./src/content/blog", pattern: "**/*.md" }),
   schema: ({ image }) =>
@@ -64,6 +77,7 @@ const blog = defineCollection({
         tags: z.array(tag).min(1).max(3, { error: "A post carries at most 3 tags." }),
         draft: z.boolean().default(false),
         ogImage: ogImage(image),
+        cover: cover(image),
       })
       .refine((data) => !data.updatedDate || data.updatedDate >= data.pubDate, {
         error: "updatedDate cannot be earlier than pubDate.",

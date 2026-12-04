@@ -54,7 +54,7 @@ const trail: TrailItem[] = [
   noindex
 >
   {
-    posts.map((post) => (
+    posts.map((post, index) => (
       <PostCard
         title={post.data.title}
         href={`/blog/${post.id}/`}
@@ -63,6 +63,9 @@ const trail: TrailItem[] = [
         minutes={readingMinutes(post.body)}
         tags={post.data.tags}
         headingLevel={2}
+        cover={post.data.cover}
+        eager={index === 0}
+        boxed
       />
     ))
   }

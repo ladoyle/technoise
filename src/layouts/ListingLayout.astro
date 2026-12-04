@@ -130,9 +130,17 @@ const cluster = clusterTags(tags, activeTag);
     list-style: none;
   }
 
-  /* Each card supplies its own top rule; this closes the run at the bottom. */
+  /* Both callers pass `boxed` to every card, so each card draws its own whole border
+     and the run needs a gap between boxes rather than a closing rule. */
   .listing__list {
+    display: grid;
+    gap: var(--space-24);
     margin-block-start: var(--space-32);
-    border-block-end: var(--hairline) solid var(--border);
+  }
+
+  @media (min-width: 48em) {
+    .listing__list {
+      gap: var(--space-32);
+    }
   }
 </style>

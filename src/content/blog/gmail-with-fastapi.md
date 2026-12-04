@@ -4,6 +4,8 @@ description: "In a world where technology moves at the speed of light, FastAPI p
 pubDate: 2026-09-19
 tags: [python, fastapi, gmail-api]
 draft: false
+cover:
+  src: ../../assets/covers/gmail-with-fastapi-cover.webp
 ---
 
 ## Introduction

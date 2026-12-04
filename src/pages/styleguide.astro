@@ -28,6 +28,7 @@ import ProjectCard from "../components/ProjectCard.astro";
 import Pagination from "../components/Pagination.astro";
 import Breadcrumb from "../components/Breadcrumb.astro";
 import { SWATCHES } from "../lib/palette";
+import specimenCover from "../assets/covers/gmail-with-fastapi-cover.webp";
 
 // Literal props, never a collection query: the specimen sheet has to keep building
 // when src/content/ is empty.
@@ -198,6 +199,19 @@ const spaceSteps = [4, 8, 12, 16, 24, 32, 48, 64, 96];
     </p>
 
     <h3 class="sg-h3">PostCard</h3>
+    <div class="sg-narrow sg-boxed">
+      <PostCard
+        title="A boxed post with a cover"
+        href="#components"
+        description="The blog listings' variant: a padded hairline box with the 16:9 cover inset above the meta line. Cover-less entries on those listings get the same box."
+        pubDate={specimenDate}
+        minutes={4}
+        tags={["python", "fastapi"]}
+        headingLevel={3}
+        cover={{ src: specimenCover }}
+        boxed
+      />
+    </div>
     <div class="sg-narrow sg-cards">
       <PostCard
         title="A post with tags"
@@ -420,6 +434,10 @@ const spaceSteps = [4, 8, 12, 16, 24, 32, 48, 64, 96];
   }
 
   .sg-h2 + .sg-narrow {
+    margin-block-end: var(--space-32);
+  }
+
+  .sg-boxed {
     margin-block-end: var(--space-32);
   }
 
