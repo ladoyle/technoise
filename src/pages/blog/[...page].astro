@@ -57,7 +57,7 @@ const linkRel = (href: string | undefined): string | undefined =>
     page.data.length === 0 ? (
       <p class="listing-empty">No posts yet.</p>
     ) : (
-      page.data.map((post) => (
+      page.data.map((post, index) => (
         <PostCard
           title={post.data.title}
           href={`/blog/${post.id}/`}
@@ -66,6 +66,9 @@ const linkRel = (href: string | undefined): string | undefined =>
           minutes={readingMinutes(post.body)}
           tags={post.data.tags}
           headingLevel={2}
+          cover={post.data.cover}
+          eager={index === 0}
+          boxed
         />
       ))
     )

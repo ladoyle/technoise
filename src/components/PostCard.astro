@@ -1,9 +1,14 @@
 ---
 // An editorial entry, not a box: a hairline above it and nothing else. The separator
-// belongs to the card so any container can hold a run of them.
+// belongs to the card so any container can hold a run of them. `boxed` is the blog
+// listings' variant: a padded hairline box, so a cover sits inset rather than full-bleed.
+
+import { Picture } from "astro:assets";
+import type { ImageMetadata } from "astro";
 
 import TagPill from "./TagPill.astro";
 import { formatDate, isoDate } from "../lib/content";
+import { assertCover } from "../lib/cover";
 
 interface Props {
   title: string;
@@ -13,14 +18,50 @@ interface Props {
   minutes: number;
   tags: string[];
   headingLevel?: 2 | 3;
+  cover?: { src: ImageMetadata | string; alt?: string };
+  eager?: boolean;
+  boxed?: boolean;
 }
 
-const { title, href, description, pubDate, minutes, tags, headingLevel = 2 } = Astro.props;
+const {
+  title,
+  href,
+  description,
+  pubDate,
+  minutes,
+  tags,
+  headingLevel = 2,
+  cover,
+  eager = false,
+  boxed = false,
+} = Astro.props;
+
+if (cover) assertCover(cover, href);
 
 const Heading = `h${headingLevel}` as "h2" | "h3";
 ---
 
-<article class="post-card">
+<article class:list={["post-card", boxed && "post-card--boxed"]}>
+  {
+    cover && typeof cover.src !== "string" && (
+      <a class="post-card__cover" href={href} tabindex="-1" aria-hidden="true">
+        <Picture
+          src={cover.src}
+          alt={cover.alt ?? ""}
+          width={1440}
+          height={810}
+          widths={[360, 720, 1080, 1440]}
+          sizes="(min-width: 48em) 672px, calc(100vw - 80px)"
+          formats={["avif", "webp"]}
+          fallbackFormat="webp"
+          fit="cover"
+          position="center"
+          loading={eager ? "eager" : "lazy"}
+          decoding="async"
+        />
+      </a>
+    )
+  }
   <p class="post-card__meta">
     <time datetime={isoDate(pubDate)}>{formatDate(pubDate)}</time>
     <span aria-hidden="true">·</span>
@@ -50,6 +91,36 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
     padding-block: var(--space-32);
   }
 
+  .post-card--boxed {
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-md);
+    padding: var(--space-16);
+  }
+
+  @media (min-width: 48em) {
+    .post-card--boxed {
+      padding: var(--space-24);
+    }
+  }
+
+  .post-card__cover {
+    display: block;
+    margin-block-end: var(--space-16);
+  }
+
+  /* The fixed ratio and sunken fill hold the box at full size while the image loads
+     or if it fails; alt="" means a failure paints no broken-image glyph. */
+  .post-card__cover img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border: var(--hairline) solid var(--border);
+    border-radius: var(--radius-sm);
+    background: var(--surface-sunken);
+  }
+
   .post-card__meta {
     display: flex;
     flex-wrap: wrap;
@@ -77,7 +148,8 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
   }
 
   .post-card__title a:hover,
-  .post-card__title a:focus-visible {
+  .post-card__title a:focus-visible,
+  .post-card:has(.post-card__cover:hover) .post-card__title a {
     color: var(--link);
     text-decoration: underline;
     text-decoration-thickness: 2px;
