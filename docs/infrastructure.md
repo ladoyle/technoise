@@ -118,8 +118,10 @@ inlines both lockups and swaps them with a `@media (min-width: 48em)` CSS block 
 So changing the breakpoint value means editing every `48em` site: the `@media` rules in
 `Header.astro`, `tokens.css`, `Footer.astro`, `PostCard.astro` and `ListingLayout.astro`; the
 `media` attribute on the footer's `<picture><source>`; and the `48em` in PostCard's cover
-`sizes` string (`(min-width: 48em) 672px, calc(100vw - 80px)`), which must track the card's
-real inner width or the browser fetches the wrong derivative. `tests/brand-assets.test.ts`
+`sizes` string (`(min-width: 48em) 672px, calc(100vw - 80px)`) and in ProjectCard's
+(`(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)`), which must
+track the card's real inner width or the browser fetches the wrong derivative. The `1196px` there
+is where the projects column reaches 1100px; it selects an image, not a layout. `tests/brand-assets.test.ts`
 pins the footer's `<source media>` value; there is no equivalent pin for the other values today.
 
 ## Route-scoped stylesheets
@@ -176,9 +178,9 @@ brings raw hex, and turning highlighting off drops the tabindex. `palette-tokens
 pins each `--code-*` at 4.5:1 on `--surface-sunken`; `build-output.test.ts` pins the
 class-only markup.
 
-## Blog covers
+## Covers
 
-A blog post may set `cover: { src, alt? }`. Projects have no cover. It is listing-card art and
+A blog post or project may set `cover: { src, alt? }`. It is listing-card art and
 is kept apart from `ogImage` on purpose: a cover is cropped 16:9 for the card, an OG card is
 1200x630, and `discovery-output` allows an `ogImage` source exactly one shipped derivative.
 
@@ -190,9 +192,9 @@ in `assertCover` in `src/lib/cover.ts`, for the same reason as the OG rule below
 optional, at most 200 characters, and defaults to `""` because the card's heading sits beside
 the image.
 
-Covers show only inside `PostCard`'s `boxed` variant, used on `/blog/` and the tag archives
-(every card there is boxed, cover or not, so the list stays uniform). The home page keeps
-the unboxed editorial cards and never renders a cover. Only the first card's image loads eager.
+Covers show inside `PostCard`'s `boxed` variant, used on `/blog/`, the tag archives and the
+home page's posts (every card there is boxed, cover or not, so the list stays uniform), and in
+`ProjectCard` on `/projects/` and the home teaser. Only the first card's image loads eager.
 `ListingLayout`'s gap rule assumes every slotted card is boxed; `discovery-output` pins that
 both callers pass `boxed`. The cover contract is pinned in `content-schema`, `content-helpers`
 and `discovery-output`.
