@@ -12,6 +12,7 @@ import {
   readingMinutes,
   type Post,
 } from "../src/lib/content";
+import { assertCover } from "../src/lib/cover";
 
 // A Post is a CollectionEntry<'blog'>; these tests only touch the fields the helpers
 // read, so a narrow cast keeps the fixtures readable.
@@ -216,5 +217,27 @@ describe("newestOf", () => {
       "2026-09-20",
       "2026-01-01",
     ]);
+  });
+});
+
+describe("assertCover", () => {
+  const size = (width: number, height: number) => ({ src: { width, height } });
+
+  it("passes the two committed covers' sizes", () => {
+    expect(() => assertCover(size(1536, 1024), "a")).not.toThrow();
+    expect(() => assertCover(size(1672, 941), "b")).not.toThrow();
+  });
+
+  it("names the entry and the measured size when a source is too small or off-ratio", () => {
+    expect(() => assertCover(size(1200, 800), "blog/x.md")).toThrow(/blog\/x\.md: cover is 1200x800/);
+    expect(() => assertCover(size(1000, 1000), "blog/y.md")).toThrow(/blog\/y\.md: cover is 1000x1000 \(1\.00:1\)/);
+    expect(() => assertCover(size(3000, 1000), "z")).toThrow(/3000x1000/);
+    expect(() => assertCover(size(Number.NaN, 900), "z")).toThrow();
+  });
+
+  it("rejects a remote URL, which image() passes through with no dimensions", () => {
+    expect(() => assertCover({ src: "https://example.com/c.webp" }, "blog/r.md")).toThrow(
+      /blog\/r\.md: cover\.src must be a local file/,
+    );
   });
 });
