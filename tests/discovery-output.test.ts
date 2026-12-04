@@ -558,3 +558,105 @@ describe("the JSON-LD graph each page type publishes", () => {
     expect(pages.find((p) => p.route === "/blog/")!.html).not.toContain("BreadcrumbList");
   });
 });
+
+// Blog-listing covers. Route -> { stem, alt } for each published post whose
+// frontmatter sets `cover`, read from src/content like entriesWithOgImage above.
+const entriesWithCover = new Map<string, { stem: string; alt: string }>();
+{
+  const dir = join(root, "src", "content", "blog");
+  for (const file of readdirSync(dir).filter((f) => f.endsWith(".md"))) {
+    const front = readFileSync(join(dir, file), "utf8").match(/^---\n([\s\S]*?)\n---/)?.[1] ?? "";
+    if (/^draft:\s*true\s*$/m.test(front)) continue;
+    const block = front.match(/^cover:\s*\n((?:[ \t]+.*(?:\n|$))+)/m)?.[1];
+    const src = block?.match(/^\s+src:\s*(\S+)/m)?.[1];
+    if (src) {
+      const alt = block!.match(/^\s+alt:\s*"?(.*?)"?\s*$/m)?.[1] ?? "";
+      entriesWithCover.set(`/blog/${file.replace(/\.md$/, "")}/`, {
+        stem: src.split("/").pop()!.replace(/\.[^.]+$/, ""),
+        alt,
+      });
+    }
+  }
+}
+
+describe("blog-listing covers", () => {
+  const LISTING_ROUTE = /^\/blog\/(?:\d+\/|tags\/[^/]+\/)?$/;
+  const cards = (html: string) =>
+    html.split(/<article class="post-card/).slice(1).map((chunk) => ({
+      href: chunk.match(/class="post-card__title"[^>]*>\s*<a href="([^"]+)"/)?.[1],
+      cover: chunk.match(/<a class="post-card__cover"[^>]*>[\s\S]*?<\/a>/)?.[0],
+    }));
+  const listings = () => pages.filter((p) => LISTING_ROUTE.test(p.route));
+
+  it("has covers to check", () => {
+    expect(entriesWithCover.size).toBeGreaterThan(0);
+    expect(listings().some((p) => p.route === "/blog/")).toBe(true);
+  });
+
+  it("puts a cover on exactly the cards whose post sets one, as a decorative, untabbable link", () => {
+    for (const page of listings()) {
+      for (const card of cards(page.html)) {
+        const expected = entriesWithCover.get(card.href!);
+        if (!expected) {
+          expect(card.cover, `${page.route} ${card.href}`).toBeUndefined();
+          continue;
+        }
+        const cover = card.cover!;
+        expect(cover, `${page.route} ${card.href}`).toBeTruthy();
+        const link = cover.match(/^<a [^>]*>/)![0];
+        expect(link).toContain(`href="${card.href}"`);
+        expect(link).toContain('tabindex="-1"');
+        expect(link).toContain('aria-hidden="true"');
+        const img = cover.match(/<img [^>]*>/)![0];
+        // Astro prints an empty alt as a bare attribute.
+        const alt = img.match(/\salt(?:="([^"]*)")?[\s>]/);
+        expect(alt, `${card.href}: img has no alt`).toBeTruthy();
+        expect(alt![1] ?? "", card.href).toBe(expected.alt);
+        expect(img).toContain('width="1440"');
+        expect(img).toContain('height="810"');
+        expect(img).toContain('decoding="async"');
+        expect(img).toContain(`/_astro/${expected.stem}.`);
+        const sources = cover.match(/<source [^>]*>/g) ?? [];
+        expect(sources.map((s) => s.match(/type="([^"]+)"/)?.[1])).toEqual(["image/avif", "image/webp"]);
+        for (const tag of [...sources, img]) {
+          expect(tag).toContain('sizes="(min-width: 48em) 672px, calc(100vw - 80px)"');
+          const widths = [...tag.matchAll(/ (\d+)w(?:,|")/g)].map((m) => m[1]);
+          expect(widths, card.href).toEqual(["360", "720", "1080", "1440"]);
+        }
+      }
+    }
+  });
+
+  it("loads at most one cover eagerly per page, and only on the first card", () => {
+    for (const page of listings()) {
+      const list = cards(page.html);
+      list.forEach((card, i) => {
+        const loading = card.cover?.match(/<img [^>]*loading="(\w+)"/)?.[1];
+        if (card.cover) expect(loading, `${page.route} card ${i}`).toBe(i === 0 ? "eager" : "lazy");
+      });
+    }
+  });
+
+  it("renders no cover on the home page or on any post page", () => {
+    const stems = [...entriesWithCover.values()].map((e) => e.stem);
+    for (const page of pages.filter((p) => p.route === "/" || POST_ROUTE.test(p.route))) {
+      expect(page.html, page.route).not.toContain('class="post-card__cover"');
+      for (const stem of stems) expect(page.html, `${page.route}: ${stem}`).not.toContain(`/_astro/${stem}.`);
+    }
+  });
+
+  // An untransformed copy is named <stem>.<hash>.<ext>; a derivative carries a second,
+  // underscore-joined transform hash. Every derivative is the 16:9 centre crop.
+  it("ships only 16:9 avif/webp derivatives of a cover source, never the original", async () => {
+    const files = readdirSync(join(dist, "_astro"));
+    for (const { stem } of entriesWithCover.values()) {
+      const copies = files.filter((n) => n.startsWith(`${stem}.`));
+      expect(copies.length, stem).toBeGreaterThan(0);
+      for (const name of copies) {
+        expect(name, stem).toMatch(new RegExp(`^${stem}\\.[^._]+_[^.]+\\.(avif|webp)$`));
+        const { width, height } = await sharp(join(dist, "_astro", name)).metadata();
+        expect(Math.abs(height! - Math.round((width! * 9) / 16)), name).toBeLessThanOrEqual(1);
+      }
+    }
+  });
+});
