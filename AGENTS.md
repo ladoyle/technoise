@@ -35,7 +35,8 @@ A request qualifies when **all** of these hold:
 - **Singular** — one coherent change, not a list of independent ones.
 - **Non-structural** — no new route, component, dependency, schema field, workflow, or
   public API; no change to a file's role or to how the build resolves anything.
-- **Covered by existing tests** — the current suite would catch a regression; you write no new test.
+- **Covered by existing tests** — the current suite would catch a regression. You are not
+  writing a new test to make the change safe.
 - **Reversible** — a single revert undoes it cleanly.
 
 Typical members: a token value change, a copy edit, a spacing or type-scale swap (on-scale),
@@ -111,8 +112,9 @@ technoise/
 ├─ docs/                setup-guide, testing, brand-assets, infrastructure
 ├─ reports/             agent handoff reports (git-ignored)
 ├─ src/
-│  ├─ assets/           astro:assets input, processed at build unlike public/; the About
-│  │                  portrait, og/ (card sources) and covers/ (blog covers) live here, EXIF-stripped
+│  ├─ assets/           astro:assets input — processed and hashed at build, unlike public/;
+│  │                  the About portrait, og/ (per-entry card sources) and covers/ (blog listing
+│  │                  covers) live here, EXIF-stripped
 │  ├─ content.config.ts schema for the collections below (Astro 7 path, not src/content/config.ts)
 │  ├─ content/          blog/ and projects/ — one Markdown file per entry
 │  ├─ components/       reusable, from the component inventory below
@@ -138,10 +140,10 @@ and [`docs/brand-assets.md`](docs/brand-assets.md):
 - **Permission grants live on jobs, not on workflows.** Workflow level is `permissions: {}`.
   Every action, first-party included, is pinned to a full commit SHA with its version in a trailing comment.
   `tests/workflow-permissions.test.ts` enforces both on every file in `.github/workflows/`.
-- **`sharp` is a declared `devDependency` and stays one**; bump it with astro's own
-  `optionalDependencies.sharp`.
-- **CI reports, it does not yet gate.** Marking `verify` required on `master` is a repo
-  setting no agent can make.
+- **`sharp` is a declared `devDependency` and stays one.** Its range tracks astro's own
+  `optionalDependencies.sharp`; bump them together.
+- **CI reports, it does not yet gate.** Marking `verify` a required status check on `master`
+  is a GitHub repo setting no agent can make.
 
 ### The About privacy rule
 
@@ -227,9 +229,10 @@ not a gradient in this sense: it paints no colour, only alpha (see
 - **Grid**: single 720px content column, widening to 1100px only for project card grids and
   the footer. Gutters 24px mobile, 48px desktop.
 
-`48em` is the site's one responsive hinge, reused rather than adding a second breakpoint. It
-sits in several CSS `@media` rules, an HTML `media` attribute and PostCard's `sizes` string;
-[`docs/infrastructure.md`](docs/infrastructure.md) lists every site — read it before changing it.
+`48em` is the site's one responsive hinge, reused deliberately rather than adding a second
+breakpoint. It sits in several CSS `@media` rules, one HTML `media` attribute and PostCard's
+`sizes` string; [`docs/infrastructure.md`](docs/infrastructure.md) lists every site — read it
+before you touch it.
 
 ### Component inventory
 
@@ -293,13 +296,15 @@ crawler or social client reads. A page passes:
 - `title`, `description` — required. `title` is the full `<title>` text (callers append
   `SITE.titleSuffix` via `pageTitle()`; the home page alone stays bare). `description`
   doubles as the card summary and the meta description.
-- `canonicalPath?` — omit it and the layout derives one from the page's URL, so new routes default canonical.
+- `canonicalPath?` — omit it and the layout derives one from the page's own URL, so a new
+  route is canonical by default, not by remembering.
 - `noindex?` — emits `noindex, nofollow` instead of the default
   `index, follow, max-image-preview:large`. Its two users are the only routes absent from
   `STATIC_SITEMAP_ROUTES`: `/styleguide/` is not searchable content; `/404.html` cannot carry
   a real 404 status on a static host (indexing it = soft 404). A stub gaining content lifts it.
 - `ogType?`, `article?` — Open Graph/Twitter overrides.
-- `ogImage?` — defaults to `OG_IMAGE` (`src/lib/seo.ts`); entries pass theirs via `src/lib/og-image.ts`.
+- `ogImage?` — defaults to the shared card (`OG_IMAGE` in `src/lib/seo.ts`); post and project
+  layouts pass the entry's `ogImage`, resolved by `src/lib/og-image.ts`.
 - `prevPath?` / `nextPath?` — paginated listings only; emits `rel="prev"` / `rel="next"`.
 - `schema?` — an array of JSON-LD `@graph` nodes; omitted or empty emits no `<script>` tag.
 
@@ -333,8 +338,9 @@ schema in `src/content.config.ts`:
   Keep future slug rules there rather than adding a route-local guard.
 - `ogImage` is optional: `{ src, alt }`, `alt` 1–420 characters and required with `src`. Source
   in `src/assets/og/`, never `public/`; EXIF/GPS-free; at least 1200×630, ratio 1.6–2.1. Pages
-  serve a generated 1200×630 JPEG. The size rule runs at render (`assertOgImageSize`), not in
-  the schema. Why: [`docs/infrastructure.md`](docs/infrastructure.md).
+  serve a generated 1200×630 JPEG. The size rule runs as each page renders
+  (`assertOgImageSize`/`entryOgImage`), not in the schema: Astro 7's `image()` gives it no
+  dimensions. Why: [`docs/infrastructure.md`](docs/infrastructure.md).
 - `cover` is optional and **blog only**: `{ src, alt? }`, listing-card art, kept apart from
   `ogImage`. Source in `src/assets/covers/`, never `public/`; EXIF/GPS-free; at least 1440×720,
   ratio 1.4–2.1 (`assertCover`, `src/lib/cover.ts`); `alt` ≤200, default `""`. Shown only in
