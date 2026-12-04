@@ -637,6 +637,19 @@ describe("blog-listing covers", () => {
     }
   });
 
+  // D5a: the box is the listing's shape, not the cover's, so a mixed list stays uniform;
+  // home keeps the editorial hairline cards.
+  it("boxes every listing card, cover or not, and no home card", () => {
+    for (const page of listings()) {
+      const classes = [...page.html.matchAll(/<article class="(post-card[^"]*)"/g)].map((m) => m[1]);
+      expect(classes.length, page.route).toBeGreaterThan(0);
+      for (const c of classes) expect(c.split(/\s+/), page.route).toContain("post-card--boxed");
+    }
+    const home = pages.find((p) => p.route === "/")!.html;
+    expect(home).toMatch(/<article class="post-card[ "]/);
+    expect(home).not.toMatch(/<article class="[^"]*post-card--boxed/);
+  });
+
   it("renders no cover on the home page or on any post page", () => {
     const stems = [...entriesWithCover.values()].map((e) => e.stem);
     for (const page of pages.filter((p) => p.route === "/" || POST_ROUTE.test(p.route))) {
