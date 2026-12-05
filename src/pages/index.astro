@@ -109,6 +109,8 @@ const schema = [
                 minutes={readingMinutes(post.body)}
                 tags={post.data.tags}
                 headingLevel={3}
+                cover={post.data.cover}
+                boxed
               />
             ))}
           </div>
@@ -134,6 +136,7 @@ const schema = [
                 stack={project.data.stack}
                 status={project.data.status}
                 headingLevel={3}
+                cover={project.data.cover}
               />
             ))}
           </div>
@@ -249,10 +252,14 @@ const schema = [
     letter-spacing: var(--tracking-tight);
   }
 
-  /* Each PostCard draws its own top rule, so the run needs closing at the bottom
-     the same way the blog listing closes it. */
+  /* Boxed cards in the 720px column, as on /blog/, so PostCard's sizes holds and the
+     excerpt keeps its measure. Each box draws its own border, so the run needs a gap
+     rather than a closing rule. Covers here stay lazy: the hero art is the LCP. */
   .teaser__posts {
-    border-block-end: var(--hairline) solid var(--border);
+    display: grid;
+    gap: var(--space-24);
+    max-inline-size: var(--content);
+    margin-inline: auto;
   }
 
   .teaser__grid {
@@ -322,8 +329,20 @@ const schema = [
       flex-wrap: wrap;
     }
 
+    .teaser__posts {
+      gap: var(--space-32);
+    }
+
     .teaser__grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    /* An odd card out keeps its column width but sits centred, so the grid never
+       leans left. */
+    .teaser__grid > :global(:last-child:nth-child(odd)) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      inline-size: calc((100% - var(--space-32)) / 2);
     }
 
     .teaser__about {

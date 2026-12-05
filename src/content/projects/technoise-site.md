@@ -6,6 +6,8 @@ status: shipped
 startDate: 2026-09-14
 repoUrl: "https://github.com/ladoyle/technoise"
 draft: false
+cover:
+  src: ../../assets/covers/technoise-site-cover.webp
 ---
 
 This is the site you are reading. It is built in public, live on its own domain over

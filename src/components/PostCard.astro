@@ -1,14 +1,15 @@
 ---
 // An editorial entry, not a box: a hairline above it and nothing else. The separator
-// belongs to the card so any container can hold a run of them. `boxed` is the blog
-// listings' variant: a padded hairline box, so a cover sits inset rather than full-bleed.
+// belongs to the card so any container can hold a run of them. `boxed` is the variant the
+// blog listings and the home page use: a padded hairline box, so a cover sits inset
+// rather than full-bleed.
 
 import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
 
 import TagPill from "./TagPill.astro";
 import { formatDate, isoDate } from "../lib/content";
-import { assertCover } from "../lib/cover";
+import { COVER_HEIGHT, COVER_WIDTH, COVER_WIDTHS, assertCover } from "../lib/cover";
 
 interface Props {
   title: string;
@@ -48,9 +49,9 @@ const Heading = `h${headingLevel}` as "h2" | "h3";
         <Picture
           src={cover.src}
           alt={cover.alt ?? ""}
-          width={1440}
-          height={810}
-          widths={[360, 720, 1080, 1440]}
+          width={COVER_WIDTH}
+          height={COVER_HEIGHT}
+          widths={COVER_WIDTHS}
           sizes="(min-width: 48em) 672px, calc(100vw - 80px)"
           formats={["avif", "webp"]}
           fallbackFormat="webp"
