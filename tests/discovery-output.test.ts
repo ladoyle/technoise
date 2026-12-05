@@ -696,7 +696,9 @@ describe("post-listing covers", () => {
 // project sets a cover yet, so the styleguide's specimen keeps this from passing empty.
 describe("project-card covers", () => {
   const ROUTES = ["/projects/", "/", "/styleguide/"];
-  const SIZES = "(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)";
+  const GRID_SIZES = "(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)";
+  // The home teaser stacks project cards in the 720px column, like its posts.
+  const COLUMN_SIZES = "(min-width: 48em) 672px, calc(100vw - 96px)";
   const SPECIMEN_STEM = "gmail-with-fastapi-cover";
   const cards = (html: string) =>
     html.split(/<article class="project-card/).slice(1).map((chunk) => ({
@@ -725,7 +727,7 @@ describe("project-card covers", () => {
         expect(card.cover, `${route} ${card.href}`).toBeTruthy();
         // The cover link is the article's first child.
         expect(card.head.replace(/^[^>]*>\s*/, ""), `${route} ${card.href}`).toMatch(/^<a class="project-card__cover"/);
-        expectCoverMarkup(card.cover!, card.href!, expected.alt, expected.stem, SIZES);
+        expectCoverMarkup(card.cover!, card.href!, expected.alt, expected.stem, route === "/" ? COLUMN_SIZES : GRID_SIZES);
       }
     }
   });

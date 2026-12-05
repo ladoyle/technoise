@@ -8,6 +8,8 @@
 // 1100px wide column less 24/48px gutters, a 32px column gap and 24px card padding.
 // 1196px is where that column reaches 1100px; it selects an image, not a layout, and
 // must be recomputed if --content-wide, --gutter or the card padding change.
+// `column` is for a single-file run in the 720px column (the home teaser): the card is
+// then 720px less 24px padding a side, and 48px less on mobile.
 
 import { Picture } from "astro:assets";
 import type { ImageMetadata } from "astro";
@@ -24,6 +26,7 @@ interface Props {
   headingLevel?: 2 | 3;
   cover?: { src: ImageMetadata | string; alt?: string };
   eager?: boolean;
+  column?: boolean;
 }
 
 const {
@@ -35,7 +38,12 @@ const {
   headingLevel = 2,
   cover,
   eager = false,
+  column = false,
 } = Astro.props;
+
+const sizes = column
+  ? "(min-width: 48em) 672px, calc(100vw - 96px)"
+  : "(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)";
 
 if (cover) assertCover(cover, href);
 
@@ -58,7 +66,7 @@ const statusLabel = {
           width={COVER_WIDTH}
           height={COVER_HEIGHT}
           widths={COVER_WIDTHS}
-          sizes="(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)"
+          sizes={sizes}
           formats={["avif", "webp"]}
           fallbackFormat="webp"
           fit="cover"
