@@ -1,5 +1,5 @@
 ---
-title: "2026 in review: faster, but still in control"
+title: "2026 in Review: AI, the ghost in the shell"
 description: "A software engineer's look back at 2026's biggest outages and hacks, and what AI's speed asks of the people who own the systems we build."
 pubDate: 2026-12-05
 tags: [ai-agents, security, year-in-review]
