@@ -93,7 +93,7 @@ const schema = [
   </section>
 
   <div class="wrap wrap--wide">
-    <section>
+    <section class="teaser">
       <h2 class="teaser__title">Latest posts</h2>
       {
         posts.length === 0 ? (
@@ -121,7 +121,7 @@ const schema = [
       </p>
     </section>
 
-    <section>
+    <section class="teaser">
       <h2 class="teaser__title">Projects</h2>
       {
         projects.length === 0 ? (
@@ -137,6 +137,7 @@ const schema = [
                 status={project.data.status}
                 headingLevel={3}
                 cover={project.data.cover}
+                column
               />
             ))}
           </div>
@@ -244,6 +245,13 @@ const schema = [
     background: var(--surface-sunken);
   }
 
+  /* Posts and projects share the 720px column, centred, so each heading and "All …"
+     link lines up with the cards' edges and the two runs match in width. */
+  .teaser {
+    max-inline-size: var(--content);
+    margin-inline: auto;
+  }
+
   .teaser__title {
     margin-block: var(--space-96) var(--space-24);
     font-size: var(--text-h2);
@@ -255,18 +263,10 @@ const schema = [
   /* Boxed cards in the 720px column, as on /blog/, so PostCard's sizes holds and the
      excerpt keeps its measure. Each box draws its own border, so the run needs a gap
      rather than a closing rule. Covers here stay lazy: the hero art is the LCP. */
-  .teaser__posts {
-    display: grid;
-    gap: var(--space-24);
-    max-inline-size: var(--content);
-    margin-inline: auto;
-  }
-
+  .teaser__posts,
   .teaser__grid {
     display: grid;
-    grid-template-columns: 1fr;
-    align-items: stretch;
-    gap: var(--space-32);
+    gap: var(--space-24);
   }
 
   .teaser__empty {
@@ -329,20 +329,9 @@ const schema = [
       flex-wrap: wrap;
     }
 
-    .teaser__posts {
-      gap: var(--space-32);
-    }
-
+    .teaser__posts,
     .teaser__grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    /* An odd card out keeps its column width but sits centred, so the grid never
-       leans left. */
-    .teaser__grid > :global(:last-child:nth-child(odd)) {
-      grid-column: 1 / -1;
-      justify-self: center;
-      inline-size: calc((100% - var(--space-32)) / 2);
+      gap: var(--space-32);
     }
 
     .teaser__about {
