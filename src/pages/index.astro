@@ -38,13 +38,14 @@ const posts = (await getPublishedPosts()).slice(0, 3);
 const projects = (await getPublishedProjects()).slice(0, 2);
 
 // One equalizer glyph for every teaser button, so they can never drift apart.
-// Each bar carries its own animation offset so they bounce out of step on hover.
+// Each bar carries its own start offset so they bounce out of step on hover. Five
+// 0.2s alternating passes is a one-second burst that ends at full height, at rest.
 const EQ_BARS = [
   { d: "M2 7v4", delay: "0s" },
-  { d: "M7 4v10", delay: "-0.3s" },
-  { d: "M12 1v16", delay: "-0.6s" },
-  { d: "M17 5v8", delay: "-0.15s" },
-  { d: "M21 8v2", delay: "-0.45s" },
+  { d: "M7 4v10", delay: "0.1s" },
+  { d: "M12 1v16", delay: "0.2s" },
+  { d: "M17 5v8", delay: "0.05s" },
+  { d: "M21 8v2", delay: "0.15s" },
 ];
 
 const home = absoluteUrl("/", Astro.site);
@@ -351,7 +352,7 @@ const schema = [
   @media (prefers-reduced-motion: no-preference) {
     .teaser__browse:hover .eq__bar,
     .teaser__browse:focus-visible .eq__bar {
-      animation: eq-bounce 0.45s ease-in-out infinite alternate;
+      animation: eq-bounce 0.2s ease-in-out 5 alternate;
     }
   }
 
