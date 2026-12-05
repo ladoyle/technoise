@@ -37,7 +37,7 @@ import portrait from "../assets/about-portrait.jpg";
 const posts = (await getPublishedPosts()).slice(0, 3);
 const projects = (await getPublishedProjects()).slice(0, 2);
 
-// One equalizer glyph for both browse buttons, so the two can never drift apart.
+// One equalizer glyph for every teaser button, so they can never drift apart.
 // Each bar carries its own animation offset so they bounce out of step on hover.
 const EQ_BARS = [
   { d: "M2 7v4", delay: "0s" },
@@ -181,7 +181,12 @@ const schema = [
         <div class="teaser__about-text">
           <p class="teaser__lede">{ABOUT.lede}</p>
           <p class="teaser__more">
-            <a href="/about/">About me <span aria-hidden="true">&rarr;</span></a>
+            <a class="teaser__browse" href="/about/">
+              About me
+              <svg class="eq" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                {EQ_BARS.map((bar) => <path class="eq__bar" d={bar.d} style={`animation-delay:${bar.delay}`} />)}
+              </svg>
+            </a>
           </p>
         </div>
       </div>
