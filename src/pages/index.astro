@@ -37,6 +37,16 @@ import portrait from "../assets/about-portrait.jpg";
 const posts = (await getPublishedPosts()).slice(0, 3);
 const projects = (await getPublishedProjects()).slice(0, 2);
 
+// One equalizer glyph for both browse buttons, so the two can never drift apart.
+// Each bar carries its own animation offset so they bounce out of step on hover.
+const EQ_BARS = [
+  { d: "M2 7v4", delay: "0s" },
+  { d: "M7 4v10", delay: "-0.3s" },
+  { d: "M12 1v16", delay: "-0.6s" },
+  { d: "M17 5v8", delay: "-0.15s" },
+  { d: "M21 8v2", delay: "-0.45s" },
+];
+
 const home = absoluteUrl("/", Astro.site);
 const personId = `${home}#person`;
 
@@ -117,7 +127,12 @@ const schema = [
         )
       }
       <p class="teaser__more">
-        <a href="/blog/">All posts <span aria-hidden="true">&rarr;</span></a>
+        <a class="teaser__browse" href="/blog/">
+          Browse all posts
+          <svg class="eq" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            {EQ_BARS.map((bar) => <path class="eq__bar" d={bar.d} style={`animation-delay:${bar.delay}`} />)}
+          </svg>
+        </a>
       </p>
     </section>
 
@@ -144,7 +159,12 @@ const schema = [
         )
       }
       <p class="teaser__more">
-        <a href="/projects/">All projects <span aria-hidden="true">&rarr;</span></a>
+        <a class="teaser__browse" href="/projects/">
+          Browse all projects
+          <svg class="eq" viewBox="0 0 22 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            {EQ_BARS.map((bar) => <path class="eq__bar" d={bar.d} style={`animation-delay:${bar.delay}`} />)}
+          </svg>
+        </a>
       </p>
     </section>
 
@@ -291,6 +311,48 @@ const schema = [
 
   .teaser__more a:hover {
     text-decoration-thickness: 2px;
+  }
+
+  /* The hero's ghost button, scaled down: an outline in --link, never orange, so the
+     hero CTA stays the page's one orange. */
+  .teaser__more .teaser__browse {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-12);
+    padding: var(--space-8) var(--space-16);
+    border: 2px solid var(--link);
+    border-radius: var(--radius-sm);
+    font-weight: var(--weight-semibold);
+    line-height: var(--lh-tight);
+    text-decoration: none;
+  }
+
+  .teaser__more .teaser__browse:hover {
+    background: var(--surface-sunken);
+  }
+
+  .eq {
+    inline-size: 22px;
+    block-size: 18px;
+    flex: none;
+  }
+
+  .eq__bar {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  /* CSS only, so it costs no client JS; motion-sensitive visitors get static bars. */
+  @media (prefers-reduced-motion: no-preference) {
+    .teaser__browse:hover .eq__bar,
+    .teaser__browse:focus-visible .eq__bar {
+      animation: eq-bounce 0.45s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes eq-bounce {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
   }
 
   .teaser__about {
