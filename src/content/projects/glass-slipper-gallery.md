@@ -10,11 +10,12 @@ cover:
   src: ../../assets/covers/glass-slipper-gallery-cover.webp
 ---
 
-An old tablet can still be a good gift. This one is a Lenovo Tab M10 HD whose battery holds
-a little over half of what it did new. It now runs Linux and does one job: it shows family
-photos, and between rounds it turns into a pixel-art storybook clock.
+An old tablet can still be a good gift using some modern software tricks.
+My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member in time for Christmas.
+It now runs Linux and launches a single app at start-up:
+The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel-art clock between photos.
 
-## Problem
+## Spark
 
 I wanted a photo frame for someone who loves Cinderella, and I wanted it to keep working
 without anyone looking after it. That meant no account, no cloud album and no network
@@ -69,7 +70,7 @@ ended up with 60 photos.
 Midnight was the fun one to test. Nobody wants to wait up for a bug, so I ran copies of the
 app with the clock faked to just before twelve.
 
-## What I'd do differently
+## Moving into the Future
 
 I'd design for the person adding photos sooner. Today that takes a PC, a cable and a script,
 which suits me and nobody else. The next version should let the owner scan a code on the
