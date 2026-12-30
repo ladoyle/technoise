@@ -22,6 +22,10 @@ does not get the freshness guarantee: a change to a `.astro` page won't trigger 
 mid-watch-session unless a test file itself changed. Use `npm test` (run mode) when
 freshness matters.
 
+Suites that check tokens or logos read the installed package,
+`node_modules/technoise-styles`, so run `npm ci` after a version bump. The stale-build check in
+`test-harness-contract` counts the package's `.css`, `.svg` and `.js` files as sources.
+
 ## Content loader cache
 
 Astro's content loader caches parsed entries in `node_modules/.astro/data-store.json`, not
@@ -32,7 +36,7 @@ install into a clean `node_modules`.
 
 ## Suite map
 
-16 files, 480 tests (the authoritative count is the `npm test` summary).
+16 files, 482 tests (the authoritative count is the `npm test` summary).
 
 | Suite | Covers |
 |---|---|
@@ -49,7 +53,7 @@ install into a clean `node_modules`.
 | `palette-tokens` | `src/lib/palette.ts` vs. `tokens.css`, and `/styleguide/`'s prose figures |
 | `workflow-permissions` | How every `.github/workflows/` file is permitted |
 | `ci-workflow` | That `ci.yml` actually runs the gates; `deploy.yml`'s node version |
-| `dependency-contract` | `sharp`'s range vs. astro's own, and one lockfile copy |
+| `dependency-contract` | `sharp`'s range vs. astro's own, one lockfile copy, and the `technoise-styles` pin |
 | `a11y-verify-script` | `.claude/skills/a11y-verify/verify-contrast.mjs` |
 | `test-harness-contract` | The one-build rule above |
 
@@ -67,7 +71,8 @@ Suites that walk built pages skip the `/resume/` redirect stub, detected by its
 hover rule; asserts every dark-scheme CSS rule in the shipped output stays `@media screen`-
 scoped; and asserts the 404 page and the home hero each resolve to their own hashed art
 derivatives (never the other's) and keep their own `object-position` — not only markup
-checks.
+checks. It also asserts the build emits exactly one `.woff2` and that every page preloads
+the URL `@font-face` uses, since the font now ships from the package.
 
 **`brand-assets`** reads `dist/**/*.html` as well as the source SVGs. One suite resolves the
 header's inlined-mark `var()` rules through `tokens.css` and pins them to each brand file's

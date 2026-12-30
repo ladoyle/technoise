@@ -55,6 +55,8 @@ quietly corrupting the lockfile.
 
 # Notes
 
+- To change the `technoise-styles` version, uninstall it and then install the new tag. In one
+  step npm fails with `EALLOWGIT`. Don't loosen `allow-git` in `.npmrc`.
 - This does not change the project's own npm/Node requirements (`.nvmrc`, `engines`) —
   `npx npm@11` is only how the install command runs, not what ships.
 - Per the root CLAUDE.md dependency policy, flag any new dependency in the handoff

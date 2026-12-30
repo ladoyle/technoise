@@ -1,8 +1,20 @@
 # Brand assets, the hex exception, and the mascot scheme freeze
 
 AGENTS.md states the binding rules in one paragraph each. This file is the reasoning
-behind them. Read it before editing `public/brand/*.svg`, `public/favicon.svg`,
+behind them. Read it before editing the logos, `public/favicon.svg`,
 `Header.astro`'s inlined mark, or any `-dim` token.
+
+## Where the files live
+
+The three logos, `tokens.css` and `brandMark()` live in
+[technoise-styles](https://github.com/ladoyle/technoise-styles), under `brand/`. Edit them
+there, then bump the version here (see
+[`infrastructure.md`](infrastructure.md#shared-styles-technoise-styles)). The favicons stay in
+this repo's `public/`. The tests here read the installed package, so they check the version
+this site ships.
+
+`tests/brand-assets.test.ts` holds the package's `brand/` to exactly the set in `BRAND_FILES`,
+so a logo added there must join that list when the version is bumped.
 
 ## Why these files carry literal hex
 
@@ -13,10 +25,10 @@ it — and only where a test reads `tokens.css` at test time and fails the suite
 
 Two instances exist today.
 
-**1. The brand SVGs.** `public/brand/technoise-icon.svg`,
-`public/brand/technoise-logo-presentation.svg`, `public/brand/technoise-logo-full.svg` and
-`public/favicon.svg` are referenced by URL, not inlined, so they cannot read the embedding
-page's custom properties. Each file carries its own fills as literal hex.
+**1. The brand SVGs.** The package's `technoise-icon.svg`,
+`technoise-logo-presentation.svg` and `technoise-logo-full.svg`, plus this repo's
+`public/favicon.svg`. An SVG used as an image file cannot read the embedding page's custom
+properties, so each carries its own fills as literal hex.
 
 **2. `src/lib/palette.ts`**, the module behind `/styleguide/`'s swatch captions. A caption
 prints a hex string and a computed WCAG ratio; neither can be a `var()`. The module
@@ -94,7 +106,7 @@ anywhere in the repo after the freeze and was removed with it.
 1. No semantic role (`--link`/`--rule`/`--focus`/`--accent-fill-hover`) ever resolves to
    `--signal-300-dim`, in either dark block — so a future edit can't silently drop link or
    focus contrast site-wide. Plus a standing guard that **no `-dim` base may be declared in
-   `tokens.css` without a `var()` consumer in `src/`**, so a reinstated `--pulse-300-dim`
+   `tokens.css` without a `var()` consumer in `src/` or the package's stylesheets**, so a reinstated `--pulse-300-dim`
    needs a real consumer from the day it lands.
 2. `--signal-300-dim` is floored at 3:1 against `--ink`.
 3. The frozen mascot fills are measured against the dark page and the resulting figures
@@ -106,7 +118,7 @@ anywhere in the repo after the freeze and was removed with it.
    toggle button is the one named exemption, itself pinned to `transparent`). The three
    pinned figures are only true for as long as nothing sits between the mark and the page.
    **Known gap:** that invariant is a source read of the two components only; it does not
-   see `src/styles/`, a shared layout, or an inline style.
+   see `src/styles/`, the package's stylesheets, a shared layout, or an inline style.
 
 `tests/mark-tagline-scale.test.ts` measures — rather than transcribes from a report — the
 geometric premises the above depends on. It pins the `block-size: var(--space-48)` anchor
@@ -122,13 +134,13 @@ suppression instead of polluting every mask.
 
 ## Geometry: viewBox trim, and the hand-copied-extents footgun that's gone
 
-`public/brand/*.svg`'s viewBoxes are trimmed close to their ink bounds — ~88% ink for
+The logos' viewBoxes are trimmed close to their ink bounds — ~88% ink for
 `technoise-icon.svg` (0.889) and `technoise-logo-presentation.svg` (0.883), ~73% for
 `technoise-logo-full.svg` (0.726). The horizontal lockup carries more block-axis margin than
 the other two, and "~88%" does not describe it.
 
-Both `Header.astro` and `Footer.astro` inline the two lockups at build time (via the shared
-`src/lib/brand-mark.ts` helper) and size their `[data-mark]` elements from each file's own
+Both `Header.astro` and `Footer.astro` inline the two lockups at build time (via the package's
+`brandMark()` helper) and size their `[data-mark]` elements from each file's own
 `viewBox`, read at import time. Neither component hand-copies a dimension. Until
 `footer-mark-inline`, the footer sized its mark from a hand-copied `<img width height>` pair
 (`918`/`835`) that a re-export could silently desync from the source file; that mechanism no

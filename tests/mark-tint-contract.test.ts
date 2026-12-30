@@ -40,7 +40,8 @@ import { contrastRatio } from "../src/lib/contrast";
 // from a report.
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const tokens = readFileSync(join(root, "src", "styles", "tokens.css"), "utf8");
+const styles = join(root, "node_modules", "technoise-styles");
+const tokens = readFileSync(join(styles, "tokens.css"), "utf8");
 
 /** Every text file under a directory, read. Binary sources hold no var() and are skipped. */
 const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp4|webm)$/i;
@@ -151,8 +152,11 @@ describe("the tagline tint keeps the one floor still set against a real surface"
   // The generalised form of what retiring --pulse-300-dim did. A -dim base exists to be a
   // mark fill; one declared with nothing pointing at it is a value that drifts out of every
   // guard, since palette-tokens.test.ts only pins the base behind a *swatched* token.
-  it("every -dim base declared still has a consumer in src/", () => {
-    const sources = walkSource(join(root, "src"));
+  it("every -dim base declared still has a consumer in src/ or the package's stylesheets", () => {
+    const sources = [
+      ...walkSource(join(root, "src")),
+      ...["tokens.css", "fonts.css", "global.css"].map((name) => readFileSync(join(styles, name), "utf8")),
+    ];
     const dimNames = Object.keys(bases).filter((name) => name.endsWith("-dim"));
     expect(dimNames.length).toBeGreaterThan(0);
 
@@ -175,10 +179,7 @@ describe("the tagline tint keeps the one floor still set against a real surface"
 // header's own comment history describes.
 describe("the frozen mascot fills, measured against the dark page", () => {
   const page = hex("ink");
-  const lockup = readFileSync(
-    join(root, "public", "brand", "technoise-logo-presentation.svg"),
-    "utf8",
-  );
+  const lockup = readFileSync(join(styles, "brand", "technoise-logo-presentation.svg"), "utf8");
 
   const fill = (cls: string): string => {
     const match = new RegExp(`\\.${cls}\\s*\\{\\s*fill:\\s*(#[0-9a-f]{6})\\s*\\}`).exec(lockup);
@@ -209,8 +210,8 @@ describe("the frozen mascot fills, measured against the dark page", () => {
 // the surface it actually meets. A background introduced behind the mark makes all three
 // numbers describe a colour pair that no longer occurs.
 //
-// Its reach is a source read of these two components only: it does not see src/styles/, a
-// shared layout, or an inline style.
+// Its reach is a source read of these two components only: it does not see src/styles/,
+// technoise-styles' CSS, a shared layout, or an inline style.
 describe("the mark is painted on --ink, which is what makes that floor the real one", () => {
   const component = (name: string): string =>
     readFileSync(join(root, "src", "components", `${name}.astro`), "utf8");

@@ -110,7 +110,7 @@ What was built, in three sentences or fewer.
 | ID | Status | Files | Notes |
 |---|---|---|---|
 | D1 | done | `src/components/Header.astro` | |
-| D2 | done | `src/styles/tokens.css` | |
+| D2 | done | `src/styles/prose.css` | |
 | D3 | blocked | — | Needs the project list from the human |
 
 Status is one of: done · deviated · blocked · skipped (with reason).
