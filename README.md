@@ -10,8 +10,12 @@ which states the rules. The reasoning behind them lives in `docs/`:
 [setup-guide](docs/setup-guide.md) (design plan and phase roadmap),
 [testing](docs/testing.md) (harness contract and suite map),
 [brand-assets](docs/brand-assets.md) (brand SVGs, the hex exception, the mascot scheme
-freeze) and [infrastructure](docs/infrastructure.md) (workflows, `public/`/`archive/`, the
-`48em` hinge, dependencies).
+freeze) and [infrastructure](docs/infrastructure.md) (workflows, `public/`/`archive/`, shared
+styles, the `48em` hinge, dependencies).
+
+Tokens, fonts, global CSS and logos come from
+[technoise-styles](https://github.com/ladoyle/technoise-styles). Change them there, release a version,
+then bump the version here.
 
 ## Current state
 
@@ -36,7 +40,7 @@ npm run dev          # dev server on localhost:4321
 npm run build        # production build to ./dist/
 npm run preview      # serve the built output
 npx astro check      # type and template diagnostics
-npm test             # vitest run — 16 suites, 460 tests; see docs/testing.md for the map
+npm test             # vitest run — 16 suites, 482 tests; see docs/testing.md for the map
 ```
 
 Node `>=22.23.4` is required (`.npmrc` sets `engine-strict`, so older Node fails `npm install`); `.nvmrc` pins the major line.

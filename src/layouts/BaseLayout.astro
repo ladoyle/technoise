@@ -7,9 +7,11 @@
 // A page that passes no `canonicalPath` gets one derived from its own URL, so a new
 // route is canonical by default rather than by remembering.
 
-import "../styles/fonts.css";
-import "../styles/tokens.css";
-import "../styles/global.css";
+import "technoise-styles/fonts.css";
+import "technoise-styles/tokens.css";
+import "technoise-styles/global.css";
+
+import fontUrl from "technoise-styles/fonts/inter-latin-wght-normal.woff2?url";
 
 import Header from "../components/Header.astro";
 import Footer from "../components/Footer.astro";
@@ -76,7 +78,7 @@ const path = canonicalPath ?? toCanonicalPath(Astro.url);
     {/* crossorigin is required even for a same-origin font preload. */}
     <link
       rel="preload"
-      href="/fonts/inter-latin-wght-normal.woff2"
+      href={fontUrl}
       as="font"
       type="font/woff2"
       crossorigin

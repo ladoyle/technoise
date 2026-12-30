@@ -17,6 +17,7 @@ import { describe, expect, it } from "vitest";
 // that fileParallelism is on again.
 
 const root = fileURLToPath(new URL("..", import.meta.url));
+const styles = join(root, "node_modules", "technoise-styles");
 const dist = join(root, "dist");
 const testsDir = join(root, "tests");
 
@@ -59,6 +60,7 @@ describe("the test harness builds dist/ exactly once, in globalSetup", () => {
     const built = newestMtime(filesUnder(dist, (name) => name.endsWith(".html")));
     const authored = newestMtime([
       ...filesUnder(join(root, "src"), (name) => /\.(astro|ts|md|css)$/.test(name)),
+      ...filesUnder(styles, (name) => /\.(css|svg|js)$/.test(name)),
       join(root, "astro.config.mjs"),
     ]);
 

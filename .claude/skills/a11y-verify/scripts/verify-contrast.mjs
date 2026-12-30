@@ -26,7 +26,7 @@ const blockFonts = process.argv.includes('--block-fonts');
 const selectors = ['body', 'a', '.button', 'h1', 'h2', 'h3'];
 
 // Fallback used only when an element's own background resolves to transparent —
-// keep this in sync with --cream in src/styles/tokens.css.
+// keep this in sync with --cream in technoise-styles' tokens.css.
 const PAGE_BACKGROUND_FALLBACK = [253, 249, 243];
 
 function relativeLuminance([r, g, b]) {

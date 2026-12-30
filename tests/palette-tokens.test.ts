@@ -28,7 +28,8 @@ import { BASES, PAGE_BASE, SWATCHES } from "../src/lib/palette";
 // recomputed here, so a "measurement" can no longer be a figure someone typed.
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const tokens = readFileSync(join(root, "src", "styles", "tokens.css"), "utf8");
+const styles = join(root, "node_modules", "technoise-styles");
+const tokens = readFileSync(join(styles, "tokens.css"), "utf8");
 
 /** The declarations inside one rule, found by its selector and matched brace-to-brace. */
 const block = (selector: string): string => {

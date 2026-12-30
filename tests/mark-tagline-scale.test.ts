@@ -36,7 +36,8 @@ import { describe, expect, it } from "vitest";
 // components declare. No figure is transcribed from a report.
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const brand = join(root, "public", "brand");
+const styles = join(root, "node_modules", "technoise-styles");
+const brand = join(styles, "brand");
 const publicDir = join(root, "public");
 
 const STACKED = join(brand, "technoise-logo-presentation.svg");
@@ -52,7 +53,7 @@ const cssPixel = (value: number): number => value / SCALE;
 
 /** The rendered block-size, in CSS px, that both brand placements pin. */
 const markBlockSize = (): number => {
-  const tokens = readFileSync(join(root, "src", "styles", "tokens.css"), "utf8");
+  const tokens = readFileSync(join(styles, "tokens.css"), "utf8");
   const space48 = /--space-48:\s*([0-9.]+)rem\s*;/.exec(tokens);
   if (!space48) throw new Error("--space-48 is no longer declared in rem");
   return Number(space48[1]) * 16;

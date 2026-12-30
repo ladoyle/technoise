@@ -44,6 +44,36 @@ describe("the build output itself", () => {
   });
 });
 
+// The font reaches the page twice, as BaseLayout's preload and as the package's @font-face,
+// and only a matching URL makes that one download. The public/ orphan guard in
+// brand-assets.test.ts cannot see either: the file is hashed into _astro/ from a package.
+describe("the font preload", () => {
+  it("fetches the one font file the @font-face rule loads, on every page", () => {
+    const astroDir = join(dist, "_astro");
+    const fonts = readdirSync(astroDir).filter((name) => name.endsWith(".woff2"));
+    expect(fonts).toHaveLength(1);
+
+    const css = [
+      ...readdirSync(astroDir)
+        .filter((name) => name.endsWith(".css"))
+        .map((name) => readFileSync(join(astroDir, name), "utf8")),
+      ...pages.flatMap((p) => [...p.html.matchAll(/<style[^>]*>([\s\S]*?)<\/style>/g)].map((m) => m[1])),
+    ].join("\n");
+    const faceUrls = [...css.matchAll(/@font-face\s*\{[^}]*\}/g)].flatMap((face) =>
+      [...face[0].matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g)].map((m) => m[1]),
+    );
+    expect([...new Set(faceUrls)]).toEqual([`/_astro/${fonts[0]}`]);
+
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) {
+      const preloads = (page.html.match(/<link[^>]*>/g) ?? [])
+        .filter((tag) => /rel="preload"/.test(tag) && /as="font"/.test(tag))
+        .map((tag) => /href="([^"]+)"/.exec(tag)?.[1]);
+      expect(preloads, page.path).toEqual([faceUrls[0]]);
+    }
+  });
+});
+
 describe("code blocks", () => {
   it("carry no inline style, so prose.css tokens still own them", () => {
     const styled = pages.filter((p) => /<pre[^>]*\sstyle=/.test(p.html)).map((p) => p.path);

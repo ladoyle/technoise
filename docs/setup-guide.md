@@ -109,7 +109,7 @@ than after fifty posts use it.
 
 - **Two families, no more.** One grotesk/humanist sans for everything, one mono for code. The
   wordmark itself is no longer live text — it shipped as artwork inside the brand SVGs
-  (`public/brand/`) once the header and footer took the traced logo, so it doesn't draw from
+  (now in `technoise-styles`) once the header and footer took the traced logo, so it doesn't draw from
   the body typeface at all. See AGENTS.md's posture-rule carve-outs for why the mascot and
   wordmark are now global brand chrome rather than confined to hero/About/404.
 - **Body: 18px on mobile, 19–20px on desktop.** Measure capped at 68–72 characters.
@@ -173,12 +173,12 @@ hard constraint, not an omission. Content lives in `src/lib/about.ts`.
 | `favicon.ico` 32px + 16px | `TechNoise_Minified_Icon.png` | Detail is already reduced for small sizes |
 | `icon-192`, `icon-512` | `archive/brand-pre-svg-migration/technoise-large-icon.png` | PWA manifest and Android |
 | `apple-touch-icon` 180px | `archive/brand-pre-svg-migration/technoise-large-icon.png` | Needs an opaque cream background, no transparency |
-| Header logo — **done** | `TechNoise_Full_Logo.PNG` | Traced to SVG (`public/brand/technoise-logo-full.svg` and `-presentation.svg`); used in both `Header.astro` and `Footer.astro`, swapped by breakpoint |
+| Header logo — **done** | `TechNoise_Full_Logo.PNG` | Traced to SVG (`technoise-logo-full.svg` and `-presentation.svg`, in `technoise-styles`); used in both `Header.astro` and `Footer.astro`, swapped by breakpoint |
 | Social profile images | `archive/brand-pre-svg-migration/technoise-presentation-logo.png` | GitHub, LinkedIn, X |
 | Default OG image 1200×630 | `TechNoise_Full_Logo.PNG` | Cream field, logo left, page title right |
 | Hero / 404 art | `TechNoise_Background.png` | Export at 2x width used, AVIF + WebP |
 
-The full logo and icon are now traced to SVG (`public/brand/`, plus `favicon.svg`/`.ico`) — the
+The full logo and icon are now traced to SVG (the logos in `technoise-styles`, plus `favicon.svg`/`.ico`) — the
 one-time job the original flag below asked for is done. Still raster and still pending:
 `icon-192`, `icon-512`, `apple-touch-icon`, and the PWA manifest that would reference them —
 out of scope for the header/footer branding pass that shipped the logo trace. Their source
@@ -203,9 +203,8 @@ technoise/
 │  │                     rss.xml.ts, robots.txt.ts (see Phase 4 — not static files in
 │  │                     public/, because the sitemap URL has to be absolute and a
 │  │                     literal hostname there would go stale the moment one is chosen)
-│  └─ styles/
+│  └─ styles/            site-only; tokens, fonts and global CSS come from technoise-styles
 ├─ public/
-│  ├─ brand/             the three live logo SVGs, committed
 │  └─ favicon files
 ├─ .github/workflows/
 ├─ .nvmrc
