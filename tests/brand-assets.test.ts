@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
-// The brand SVGs under public/brand/ are the one place outside tokens.css that spells
+// The brand SVGs in technoise-styles are the one place outside tokens.css that spells
 // brand colours as literal hex. It is unavoidable — an external SVG referenced by URL
 // cannot read the document's custom properties — but it means a token edit desyncs the
 // logos silently, in an asset no type check and no build step looks inside. These
@@ -32,11 +32,12 @@ import { describe, expect, it } from "vitest";
 // whether or not a mascot rule came back.
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const brandDir = join(root, "public", "brand");
+const styles = join(root, "node_modules", "technoise-styles");
+const brandDir = join(styles, "brand");
 
 const read = (...parts: string[]) => readFileSync(join(root, ...parts), "utf8");
 
-const tokens = read("src", "styles", "tokens.css");
+const tokens = readFileSync(join(styles, "tokens.css"), "utf8");
 const header = read("src", "components", "Header.astro");
 const footer = read("src", "components", "Footer.astro");
 
@@ -116,9 +117,9 @@ const svgs: Svg[] = BRAND_FILES.map((name) => parseSvg(brandDir, name));
 
 // favicon.svg carries the same three hardcoded-hex classes, for the same reason (a <link
 // rel="icon"> URL cannot read the document's custom properties), and AGENTS.md names it in
-// the same exception — but it lives one directory up, so it stayed outside the list above
-// and outside every assertion here. A token edit mirrored into public/brand/ and not into
-// the favicon desynced silently, which is the exact failure the exception is written to
+// the same exception — but it lives in public/, not the package, so it stayed outside the
+// list above and outside every assertion here. A token edit mirrored into the logos and not
+// into the favicon desynced silently, which is the exact failure the exception is written to
 // prevent. It is asserted alongside them now.
 const favicon = parseSvg(join(root, "public"), "favicon.svg");
 const tokenTracked: Svg[] = [...svgs, favicon];
@@ -357,8 +358,8 @@ describe("the footer brand lockup", () => {
     for (const svg of [presentation, full]) {
       expect(
         footer,
-        `Footer.astro no longer imports ${svg.name}; public/brand/ must stay the one source of truth`,
-      ).toContain(`../../public/brand/${svg.name}?raw`);
+        `Footer.astro no longer imports ${svg.name}; technoise-styles must stay the one source of truth`,
+      ).toContain(`technoise-styles/brand/${svg.name}?raw`);
       expect(
         existsSync(join(brandDir, svg.name)),
         `Footer.astro points at a missing ${svg.name}`,
@@ -411,12 +412,12 @@ describe("the header's inlined brand mark", () => {
     { variant: "wide", svg: full },
   ];
 
-  it("reads both lockups from public/brand/ rather than restating their markup", () => {
+  it("reads both lockups from technoise-styles rather than restating their markup", () => {
     for (const { svg } of marks) {
       expect(
         header,
-        `Header.astro no longer imports ${svg.name}; public/brand/ must stay the one source of truth`,
-      ).toContain(`../../public/brand/${svg.name}?raw`);
+        `Header.astro no longer imports ${svg.name}; technoise-styles must stay the one source of truth`,
+      ).toContain(`technoise-styles/brand/${svg.name}?raw`);
     }
   });
 
@@ -659,44 +660,26 @@ describe("public/ ships nothing the site references nowhere", () => {
       return entry.isDirectory() ? walk(full) : [full];
     });
 
-  // A rooted URL path is how every reference to public/ is written — `/brand/…`, `/og/…`,
-  // `/fonts/…` — in markup, CSS and TS alike, so a substring search over src/ catches all
-  // three without parsing any of them. Binary sources are skipped: they can hold no
-  // reference, and src/assets/ carries megabyte rasters.
+  // A rooted URL path is how every reference to public/ is written — `/favicon.svg`,
+  // `/og/…` — in markup, CSS and TS alike, so a substring search over src/ catches them
+  // all without parsing any of it. Binary sources are skipped: they can hold no reference,
+  // and src/assets/ carries megabyte rasters.
+  //
+  // Package specifiers are stripped first: the import "technoise-styles/brand/x.svg"
+  // contains "/brand/x.svg", so a stray public/brand/x.svg would count as referenced.
   const BINARY = /\.(png|jpe?g|gif|webp|avif|ico|woff2?|ttf|otf|mp4|webm)$/i;
   const source = walk(join(root, "src"))
     .filter((file) => !BINARY.test(file))
     .map((file) => readFileSync(file, "utf8"))
-    .join("\n");
+    .join("\n")
+    .replace(/technoise-styles\/[^"'\s]+/g, "");
 
   const urlPath = (file: string) => `/${relative(publicDir, file).split(sep).join(posix.sep)}`;
 
-  // technoise-icon.svg is the one served file src/ names nowhere: it is the master icon
-  // that favicon.svg and favicon.ico are exported from, kept live and documented in
-  // AGENTS.md as one of the three brand SVGs. It is exempt by name, not by being a brand
-  // file — exempting all of BRAND_FILES would also excuse the two logo SVGs, which src/
-  // does reference today, so a Header and Footer that stopped pointing at one would leave
-  // it shipping at a live URL with nothing red. The allowance still cannot drift outside
-  // the documented set; the assertion below is what holds it there.
-  const UNREFERENCED_BY_DESIGN = ["/brand/technoise-icon.svg"];
-
-  it("exempts only a file BRAND_FILES already guards", () => {
-    const undocumented = UNREFERENCED_BY_DESIGN.filter(
-      (path) => !BRAND_FILES.some((name) => path === `/brand/${name}`),
-    );
-
-    expect(
-      undocumented,
-      "an exemption must name a documented brand file, so it inherits the token-sync, " +
-        "geometry and ink guards above rather than escaping every check at once",
-    ).toEqual([]);
-  });
-
   it("serves no file that nothing in src/ references", () => {
-    const exempt = new Set(UNREFERENCED_BY_DESIGN);
     const orphans = walk(publicDir)
       .map(urlPath)
-      .filter((path) => !exempt.has(path) && !source.includes(path));
+      .filter((path) => !source.includes(path));
 
     expect(
       orphans,
@@ -705,11 +688,11 @@ describe("public/ ships nothing the site references nowhere", () => {
     ).toEqual([]);
   });
 
-  it("keeps public/brand/ to exactly the brand set AGENTS.md documents", () => {
+  it("covers exactly the brand set technoise-styles ships", () => {
     expect(
       readdirSync(brandDir).sort(),
-      "a file added to public/brand/ must join BRAND_FILES, so it inherits the token-sync, " +
-        "geometry and ink guards rather than shipping unchecked",
+      "a logo added to technoise-styles must join BRAND_FILES, so it inherits the token-sync, " +
+        "geometry and ink guards rather than arriving unchecked with a version bump",
     ).toEqual([...BRAND_FILES].sort());
   });
 });

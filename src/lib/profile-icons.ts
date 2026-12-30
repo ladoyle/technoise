@@ -1,5 +1,5 @@
 // Shared by about.astro and Footer.astro so the same three marks cannot drift into two
-// slightly different path sets, the way brand-mark.ts is shared by Header and Footer for
+// slightly different path sets, the way technoise-styles' brandMark() is shared by Header and Footer for
 // the same reason.
 //
 // Glyphs: Bootstrap Icons, MIT (https://github.com/twbs/icons). The path data is copied
