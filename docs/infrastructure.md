@@ -19,10 +19,9 @@ served but only after `astro:assets` processes it.
 
 `tests/brand-assets.test.ts` carries the standing guard: **`public/` may hold no file that
 `src/` references nowhere.** It enumerates `public/` recursively, so a file dropped in later
-inherits the rule instead of escaping it — this is what caught the four orphaned PNGs. The
-one documented exception is `technoise-icon.svg`: it is the master the favicon is exported
-from, served live but named nowhere in `src/`. A second assertion holds the exemption list
-to files `BRAND_FILES` already guards, so it cannot grow to cover an undocumented path.
+inherits the rule instead of escaping it — this is what caught the four orphaned PNGs. It has
+no exemptions. It ignores `technoise-styles/…` import specifiers, so importing a package file
+cannot mask a stray copy of it in `public/`.
 
 **Don't add a `public/CNAME` file.** It's a natural instinct for a GitHub Pages custom
 domain, but `.github/workflows/deploy.yml` publishes through `actions/deploy-pages`, which
@@ -82,7 +81,7 @@ lockfile holds exactly one `sharp`, not one marked `optional: true`.
 
 ## Install-time policy: `.npmrc`
 
-`.npmrc` holds exactly two lines, and no registry or auth line:
+`.npmrc` holds exactly three lines, and no registry or auth line:
 
 - `engine-strict=true` makes the `engines.node` floor (`>=22.23.4`, equal to astro 7.4.14's own
   floor) fail `npm install` / `npm ci` with `EBADENGINE` rather than warn.
@@ -92,6 +91,31 @@ lockfile holds exactly one `sharp`, not one marked `optional: true`.
   nothing else: fsevents is the only package with an install script, and its prebuilt
   binary makes the script unnecessary. A new dependency with an install script must be
   decided there explicitly.
+- `allow-git=root` allows the git dependencies this `package.json` declares, and no transitive
+  ones. Without it npm 12 refuses to install `technoise-styles` (`EALLOWGIT`).
+
+## Shared styles: technoise-styles
+
+Tokens, fonts, global CSS, logos and `brandMark()` come from
+[technoise-styles](https://github.com/ladoyle/technoise-styles), so this site and
+[TechNoise Tools](https://github.com/ladoyle/technoise-tools) share one source. Layouts,
+components, `prose.css`, favicons and OG cards stay here.
+
+`package.json` pins the tag `v1.0.0`. A change to a shared style reaches this site only
+through a reviewed bump:
+
+1. Change it in technoise-styles, raise its `version`, and merge.
+2. Tag that commit `v<version>`.
+3. Here, run the `safe-install` skill with
+   `npx npm@11 install github:ladoyle/technoise-styles#v<version>` and open a PR.
+
+- **The repo must stay public.** CI and the Pages deploy run `npm ci` with no credentials.
+- **The lockfile holds the commit**, not the tag. npm skips the integrity check for git
+  dependencies (and warns), so that commit is what fixes the contents. A `git+ssh` URL there
+  is normal and installs without SSH.
+- `tests/dependency-contract.test.ts` rejects a branch name or a missing ref. It does not
+  check the repo owner, so read that line in a `package.json` diff.
+- The hostname guard in `tests/seo-helpers.test.ts` walks `src/` only, not the package.
 
 ## The `48em` hinge, and why it lives in several places
 
@@ -116,7 +140,8 @@ inlines both lockups and swaps them with a `@media (min-width: 48em)` CSS block 
 `[data-mark="stacked"]`/`[data-mark="wide"]` elements.
 
 So changing the breakpoint value means editing every `48em` site: the `@media` rules in
-`Header.astro`, `tokens.css`, `Footer.astro`, `PostCard.astro` and `ListingLayout.astro`; the
+`Header.astro`, `Footer.astro`, `PostCard.astro` and `ListingLayout.astro`, and in the package's
+`tokens.css` (so it needs a technoise-styles release too); the
 `media` attribute on the footer's `<picture><source>`; and the `48em` in PostCard's cover
 `sizes` string (`(min-width: 48em) 672px, calc(100vw - 80px)`) and in ProjectCard's
 (`(min-width: 1196px) 486px, (min-width: 48em) calc(50vw - 112px), calc(100vw - 96px)`), which must

@@ -12,7 +12,7 @@ only when you are touching that area:
 | [`docs/setup-guide.md`](docs/setup-guide.md) | Planning work — the design plan and phase roadmap |
 | [`docs/testing.md`](docs/testing.md) | Adding or changing a test, or debugging the harness |
 | [`docs/brand-assets.md`](docs/brand-assets.md) | Touching a brand SVG, the favicon, the header mark, or a `-dim` token |
-| [`docs/infrastructure.md`](docs/infrastructure.md) | Touching a workflow, `public/`, `archive/`, the `48em` hinge, or a dependency |
+| [`docs/infrastructure.md`](docs/infrastructure.md) | Touching a workflow, `public/`, `archive/`, shared styles, the `48em` hinge, or a dependency |
 
 Keep it that way. Narrative that belongs in a doc must not be inlined here — this file is
 reloaded into every agent's context on every cycle, and length is a real cost.
@@ -121,11 +121,9 @@ technoise/
 │  ├─ layouts/          page shells
 │  ├─ lib/              shared TypeScript helpers, plus about.ts (content, not logic)
 │  ├─ pages/            routes, plus sitemap.xml.ts, rss.xml.ts, robots.txt.ts
-│  └─ styles/           tokens.css and global styles
-├─ public/brand/        the three live logo SVGs — anything here is published
-├─ public/fonts/        the self-hosted Inter woff2 that fonts.css loads
+│  └─ styles/           site-only stylesheets; shared ones come from technoise-styles
 ├─ public/og/           the shared fallback Open Graph card (OG_IMAGE in src/lib/seo.ts)
-├─ public/favicon.*     .ico plus one scheme-invariant SVG — two files, two links
+├─ public/favicon.*     .ico plus one scheme-invariant SVG — anything in public/ is published
 ├─ archive/             versioned but never built or served
 ├─ tests/               vitest suites, plus global-setup.ts — the one build they all read
 └─ .github/workflows/   ci.yml (checks on PRs), deploy.yml (Pages)
@@ -135,8 +133,10 @@ Binding rules for this layout — rationale in [`docs/infrastructure.md`](docs/i
 and [`docs/brand-assets.md`](docs/brand-assets.md):
 
 - **`public/` means deployed, not kept.** A file that must stay in the repo but must never be
-  served goes in `archive/`. `public/` may hold no file `src/` references nowhere;
-  `technoise-icon.svg` is the one documented exception.
+  served goes in `archive/`. `public/` may hold no file `src/` references nowhere.
+- **Shared styles live in [technoise-styles](https://github.com/ladoyle/technoise-styles):**
+  tokens, fonts, global CSS, logos and `brandMark()`. Never copy them here. Change them there,
+  tag, then bump the `vX.Y.Z` pin with `safe-install`. That repo must stay public.
 - **Permission grants live on jobs, not on workflows.** Workflow level is `permissions: {}`.
   Every action, first-party included, is pinned to a full commit SHA with its version in a trailing comment.
   `tests/workflow-permissions.test.ts` enforces both on every file in `.github/workflows/`.
@@ -170,8 +170,8 @@ These are binding. A change that violates them is a defect, not a preference.
 
 ### Color tokens
 
-Defined once as CSS custom properties in `src/styles/tokens.css`. Never hardcode a hex value
-anywhere else.
+Defined once as CSS custom properties in `technoise-styles/tokens.css`. Never hardcode a hex
+value anywhere else.
 
 | Role | Token | Value | Contrast on cream | Rule |
 |---|---|---|---|---|
@@ -196,10 +196,11 @@ tokens without asking. `tests/build-output.test.ts` scans the shipped CSS for th
 **The hex exception.** A hex literal is tolerated outside `tokens.css` only where a `var()`
 genuinely cannot reach — a `<img src>`/`<link>`-referenced file, or a caption printing a
 value rather than styling with it — and only where a test reads `tokens.css` at test time and
-fails on drift. Exactly two instances exist: the four brand SVGs
-(`public/brand/*.svg` plus `public/favicon.svg`) and `src/lib/palette.ts`. Before editing
-either, read [`docs/brand-assets.md`](docs/brand-assets.md) — it covers the two file roles,
-why the mascot renders at 1.000:1 in dark mode **on purpose**, and what the tint tests guard.
+fails on drift. Exactly two instances exist: the four brand SVGs (the package's three logos
+plus `public/favicon.svg`) and `src/lib/palette.ts`. A logo added to the package must join
+`BRAND_FILES` in `tests/brand-assets.test.ts`. Before editing either, read
+[`docs/brand-assets.md`](docs/brand-assets.md): file roles, tint tests, and why the mascot
+renders at 1.000:1 in dark mode **on purpose**.
 Don't "fix" the hardcoded hex in those files without re-running `tests/brand-assets.test.ts`.
 
 ### The three posture rules
@@ -243,15 +244,11 @@ button · Callout · Pagination · Breadcrumb · ThemeToggle · SEO head block �
 
 If a page needs a thirteenth component, question the page before adding it.
 
-**ThemeToggle's prerequisite is satisfied.** Header and footer both inline their brand marks
-and paint them through `tokens.css`, so neither depends on scheme propagation into a
-referenced image. Read [`docs/brand-assets.md`](docs/brand-assets.md) before building it.
+**ThemeToggle's prerequisite is satisfied:** header and footer inline their brand marks and
+paint them through `tokens.css`. Read [`docs/brand-assets.md`](docs/brand-assets.md) before building it.
 
-**`Prose` forwards unrecognized props (`...rest`) onto its root `<div>`**, not just `class`.
-Astro hands a child its parent's scoped-style attribute as a prop, and the child must place
-it on its own root or the parent's scoped rules never match. Every call site today passes
-only `class`; keep it that way, since the spread also means a typo'd prop name type-checks
-and lands silently in the DOM.
+**`Prose` forwards `...rest` onto its root `<div>`** so a parent's scoped-style attribute lands.
+Call sites pass only `class`; keep it that way, since a typo'd prop would reach the DOM silently.
 
 ### Accessibility and performance floors
 
@@ -274,7 +271,7 @@ Non-negotiable on every change:
   throws `LegacyContentConfigError` on the pre-7 `src/content/config.ts` path.
 - Components are `.astro` by default. Reach for a framework island only when interactivity
   cannot be done with HTML and CSS, and say why.
-- Styles go in `src/styles/` or a component's own `<style>` block. Tokens only — no raw hex,
+- Site styles go in `src/styles/` or a component's own `<style>` block. Tokens only — no raw hex,
   no off-scale sizes or spacing.
 - **Route-scoped stylesheets are imported by the page that needs them**, not by `BaseLayout`
   or a shared component. No route-scoped stylesheet exists today; see
@@ -402,9 +399,7 @@ The gatekeeper does **not** run automatically. It runs when the human explicitly
 review, by PR number or by name. Nothing in the pipeline triggers it, and no other agent hands
 off to it.
 
-This is deliberate. Its question — *if this merges and deploys, what goes wrong?* — is worth
-asking once over a PR that has accumulated real change, not once per increment. Let a PR
-collect its increments, then ask for one gatekeeper pass.
+Its question, *if this merges, what goes wrong?*, is asked once per PR, not per increment.
 
 When it runs: it reviews the PR on GitHub, comments on every finding, files a GitHub Issue for
 each MAJOR one, and always submits as `COMMENT` — never `REQUEST_CHANGES`, never `APPROVE`.
@@ -439,9 +434,8 @@ Reports are working state, not deliverables. `reports/` is git-ignored.
   and checklists don't count toward that; restating them in prose does.
 - **No report at all on the quick-tweak path.** Summarize in chat instead.
 
-If a report would exceed the cap, the fix is to cut, not to split: drop re-derived numbers an
-upstream stage already verified, drop findings you decided not to raise, and cite files and
-test names instead of quoting them.
+Over the cap, cut; don't split. Drop re-derived numbers and unraised findings, and cite files
+and test names instead of quoting them.
 
 | Stage | Writes | Reads |
 |---|---|---|
