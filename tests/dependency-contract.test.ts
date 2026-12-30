@@ -35,7 +35,7 @@ const astroPkg = json("node_modules", "astro", "package.json") as unknown as {
 };
 
 const lock = json("package-lock.json") as unknown as {
-  packages: Record<string, { version?: string; optional?: boolean; devOptional?: boolean }>;
+  packages: Record<string, { version?: string; resolved?: string; optional?: boolean; devOptional?: boolean }>;
 };
 
 describe("sharp is declared, deduped, and not riding on an optional edge (Issue #31)", () => {
@@ -101,5 +101,18 @@ describe("the engines floor is not below astro's own", () => {
       `package.json engines.node (${pkg.engines?.node}) is below astro@${astroPkg.version}'s ` +
         `(${astroPkg.engines?.node}); raise the floor with the astro bump`,
     ).toBeGreaterThanOrEqual(0);
+  });
+});
+
+// technoise-styles installs straight from GitHub, so its spec is the only thing deciding which
+// commit ships. A branch name or a bare repo would let the next lockfile refresh change the
+// site's styles with no version change to review.
+describe("technoise-styles is pinned to a fixed version", () => {
+  it("names a full commit or a release tag in package.json", () => {
+    expect(pkg.dependencies?.["technoise-styles"]).toMatch(/#(?:[0-9a-f]{40}|v\d+\.\d+\.\d+)$/);
+  });
+
+  it("locks to a full commit", () => {
+    expect(lock.packages["node_modules/technoise-styles"]?.resolved).toMatch(/#[0-9a-f]{40}$/);
   });
 });
