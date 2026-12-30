@@ -90,8 +90,8 @@ instead, same as before this existed.
 
 # Notes
 
-- Rerun this after any change to `src/styles/tokens.css`, prose/link styles, button
-  fills, or dark-mode media queries — those are exactly the categories that have shipped
+- Rerun this after a `technoise-styles` version change, or any change to prose/link styles,
+  button fills, or dark-mode media queries — those are exactly the categories that have shipped
   broken before.
 - If the cream/ink/signal/pulse token values in CLAUDE.md change, update the fallback
   background color and the selector list in the script to match.

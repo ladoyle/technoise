@@ -7,9 +7,9 @@ publishes them.
 
 | File | Superseded by |
 |---|---|
-| `technoise-full-logo.png` | `public/brand/technoise-logo-full.svg` |
-| `technoise-presentation-logo.png` | `public/brand/technoise-logo-presentation.svg` |
-| `technoise-large-icon.png` | `public/brand/technoise-icon.svg` |
+| `technoise-full-logo.png` | `technoise-styles/brand/technoise-logo-full.svg` |
+| `technoise-presentation-logo.png` | `technoise-styles/brand/technoise-logo-presentation.svg` |
+| `technoise-large-icon.png` | `technoise-styles/brand/technoise-icon.svg` |
 | `technoise-minified-icon.png` | `public/favicon.svg` / `public/favicon.ico` |
 
 ## Why they are not served
