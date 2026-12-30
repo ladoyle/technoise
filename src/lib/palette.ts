@@ -1,7 +1,7 @@
 // The palette as /styleguide/ prints it — content, like about.ts, not a helper.
 //
 // Two facts are declared here and nothing else is: each brand base's literal hex
-// (mirrored from src/styles/tokens.css) and, per swatch, which base each semantic
+// (mirrored from technoise-styles/tokens.css) and, per swatch, which base each semantic
 // token resolves to in each scheme (mirrored from the same file's :root and
 // dark-scheme blocks). Every string the page prints — the hex captions and the WCAG
 // contrast ratios — is derived from those two. The ratios in particular are computed,
