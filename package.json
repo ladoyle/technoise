@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "astro": "^7.5.3",
-    "technoise-styles": "github:ladoyle/technoise-styles#cff7d6252db161c6f38d71314e7a0d8a2a5a1235"
+    "technoise-styles": "github:ladoyle/technoise-styles#v1.0.0"
   },
   "allowScripts": {
     "fsevents": false

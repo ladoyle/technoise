@@ -136,7 +136,7 @@ and [`docs/brand-assets.md`](docs/brand-assets.md):
   served goes in `archive/`. `public/` may hold no file `src/` references nowhere.
 - **Shared styles live in [technoise-styles](https://github.com/ladoyle/technoise-styles):**
   tokens, fonts, global CSS, logos and `brandMark()`. Never copy them here. Change them there,
-  merge, then bump the pinned commit with `safe-install`. That repo must stay public.
+  release, then bump the `vX.Y.Z` pin with `safe-install`. That repo must stay public.
 - **Permission grants live on jobs, not on workflows.** Workflow level is `permissions: {}`.
   Every action, first-party included, is pinned to a full commit SHA with its version in a trailing comment.
   `tests/workflow-permissions.test.ts` enforces both on every file in `.github/workflows/`.

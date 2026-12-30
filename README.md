@@ -14,7 +14,7 @@ freeze) and [infrastructure](docs/infrastructure.md) (workflows, `public/`/`arch
 styles, the `48em` hinge, dependencies).
 
 Tokens, fonts, global CSS and logos come from
-[technoise-styles](https://github.com/ladoyle/technoise-styles). Change them there, merge,
+[technoise-styles](https://github.com/ladoyle/technoise-styles). Change them there, release a version,
 then bump the version here.
 
 ## Current state

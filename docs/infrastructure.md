@@ -101,16 +101,19 @@ Tokens, fonts, global CSS, logos and `brandMark()` come from
 [TechNoise Tools](https://github.com/ladoyle/technoise-tools) share one source. Layouts,
 components, `prose.css`, favicons and OG cards stay here.
 
-`package.json` pins a full commit of version 1.0.0. A change to a shared style reaches this site only
+`package.json` pins a released version, such as `v1.0.0`. A change to a shared style reaches this site only
 through a reviewed bump:
 
-1. Change it in technoise-styles, raise its `version`, and merge.
-2. Here, run the `safe-install` skill with
-   `npx npm@11 install github:ladoyle/technoise-styles#<merge commit>` and open a PR. A
-   `v<version>` tag works in place of the commit, if one exists.
+1. Change it in technoise-styles, raise its `version`, and merge. That repo then tags
+   `v<version>` and lists it on its
+   [releases page](https://github.com/ladoyle/technoise-styles/releases).
+2. Here, use the `safe-install` skill to run `npx npm@11 uninstall technoise-styles`, then
+   `npx npm@11 install github:ladoyle/technoise-styles#v<version>`, and open a PR. Remove it
+   first: with `allow-git=root`, npm refuses to move an installed git package to another tag
+   (`EALLOWGIT`).
 
 - **The repo must stay public.** CI and the Pages deploy run `npm ci` with no credentials.
-- **The lockfile holds the commit**, even when the pin is a tag. npm skips the integrity check for git
+- **The lockfile holds the commit**, not the tag. npm skips the integrity check for git
   dependencies (and warns), so that commit is what fixes the contents. A `git+ssh` URL there
   is normal and installs without SSH.
 - `tests/dependency-contract.test.ts` rejects a branch name or a missing ref. It does not
