@@ -10,11 +10,11 @@ cover:
 
 An old tablet is a good screen attached to software that has stopped being useful. Replace the software and you have a photo frame that needs no account, no subscription and no internet connection, and you get to decide what it looks like.
 
-I did this with a Lenovo Tab M10 HD, as a gift for someone who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage turns into a pumpkin.
+I did this with a Lenovo Tab M10 HD, as a Christmas gift for a family member who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage turns into a pumpkin.
 
 ![An 8-bit night scene showing 8:15 PM and the date above a castle, with a white carriage and two horses crossing in front.](../../assets/tablet-frame-storybook-clock.png)
 
-The code came together quickly. Most of my trouble came from drivers, permissions and a flaky installer, so this tutorial spends its time there. The full project is on [GitHub](https://github.com/ladoyle/glass-slipper-gallery), build logs included.
+The code came together quickly. Most of my trouble came from drivers, permissions and a flaky installer, so this tutorial spends its time there. If you want the story behind the gift, read the [Glass Slipper Gallery project page](/projects/glass-slipper-gallery/). The code and build logs are on [GitHub](https://github.com/ladoyle/glass-slipper-gallery).
 
 ## Check that your tablet can do this
 
@@ -24,7 +24,7 @@ Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen. 
 
 If your model isn't listed, stop here and use a kiosk or slideshow app on Android. You can still borrow the artwork ideas below.
 
-Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. That matters little for a frame that stays plugged in, but swelling matters a lot. If the case is lifting or the screen is bulging, don't use the tablet.
+Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. Short battery life matters little for a frame that stays plugged in, but swelling matters a lot, and old batteries left on a charger for long periods can start to swell. If the case is lifting or the screen is bulging, don't use the tablet. Keep checking after the frame is up, and have a repair specialist deal with a battery that worries you.
 
 ## What you need
 
@@ -219,7 +219,7 @@ Remember the PIN? After a restart, someone has to enter it before the frame open
 
 ## How long it took
 
-I kept a log as I went. I worked on it on four different days, and it was a little over four days from the first note to the last feature. These are the parts I timed:
+I kept a log as I went. It took five days from start to finish, and I worked on it on four of them. These are the parts I timed:
 
 | Stage | Time |
 |---|---|
@@ -239,6 +239,7 @@ There is probably a tablet in a drawer near you that still has a perfectly good 
 
 ## Links
 
+- [Glass Slipper Gallery project page](/projects/glass-slipper-gallery/)
 - [Glass Slipper Gallery source and build logs](https://github.com/ladoyle/glass-slipper-gallery)
 - [Ubuntu Touch on the Lenovo Tab M10 HD (X306F)](https://devices.ubuntu-touch.io/device/amar-row-wifi)
 - [Installing Ubuntu Touch](https://docs.ubports.com/userguide/install.html)
