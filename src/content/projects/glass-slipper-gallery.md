@@ -20,7 +20,7 @@ The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel
 
 Christmas is a time of giving and family, so I wanted to make something special for a loved one that was personalized to them.
 When I saw my old tablet sitting in the closet the idea of turning it into a "phablet" came to me.
-The word usually means a phone-tablet, but mine is photo-tablet.
+The word usually means a phone-tablet, but mine is a photo-tablet.
 
 An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
 With a little scrubbing I could easily get rid of the Android OS, and create the gift.
