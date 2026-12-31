@@ -35,8 +35,8 @@ beforeAll(() => {
 });
 
 describe("the build output itself", () => {
-  it("contains the twenty pages this phase generates", () => {
-    expect(pages.length).toBe(20);
+  it("contains the twenty-one pages this phase generates", () => {
+    expect(pages.length).toBe(21);
   });
 
   it("emits exactly one redirect stub, for the retired /resume/", () => {
