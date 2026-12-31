@@ -17,32 +17,35 @@ The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel
 
 ## Spark
 
-I wanted a photo frame for someone who loves Cinderella, and I wanted it to keep working
-without anyone looking after it. That meant no account, no cloud album and no network
-connection needed to show a picture.
+The idea started with two things: a tablet I already had, and someone in the family who
+loves Cinderella. I wanted to turn one into a gift for the other.
 
-The tablet already had what a frame needs: a decent screen, storage and a charger. A tired
-battery hardly matters on something that stays plugged in. What it didn't need was the rest
-of Android.
+An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
+The battery on mine holds a little over half of what it did new, but that hardly matters on
+something that stays plugged in. What it didn't need was the rest of Android.
+
+I also wanted a gift that didn't come with chores. That meant no account, no cloud album and
+no network connection needed to show a picture. The Cinderella theme gave the project its
+name, and it gave me the idea I liked most: a clock where something happens at midnight.
 
 ## Approach
 
-I replaced Android with Ubuntu Touch, which has an official port for this exact model, and
-wrote a small full-screen app for it. The app shows 12 shuffled photos for 10 seconds each,
-then gives the screen to the clock for a minute, then starts again. The photos live on the
-tablet, and the app opens by itself after a restart once the PIN is entered.
+I replaced Android with Ubuntu Touch, a version of Linux with an official port for this exact
+tablet, and built one small full-screen app for it. The app shows 12 shuffled photos for 10
+seconds each, gives the screen to the clock for a minute, then starts again. The photos live
+on the tablet, and the app opens by itself after a restart once the PIN is entered.
 
 The clock is where the frame gets its character. A white carriage and two horses cross in
 front of a castle under a twinkling sky. If you're watching when midnight strikes, the
 carriage turns into a pumpkin and the horses turn into mice.
 
 I built it with Claude Code, which let me spend my time on the parts that needed taste. I
-handled the tablet itself and judged everything by eye. The title screen began as a pixel
-glass slipper and ended up as the name in big pixel letters, and the clock's digits, castle
-and carriage all changed after I saw them mocked up.
+handled the tablet itself and judged the look by eye. The title screen began as a pixel glass
+slipper and ended up as the name in big pixel letters. The clock's digits, castle and
+carriage all changed after I saw them mocked up.
 
-It took from a Tuesday evening to the Saturday night, about 102 hours on the calendar with
-sleep and breaks included.
+I started on a Tuesday evening and had a finished frame that Saturday night, six days before
+Christmas.
 
 ## Stack
 
@@ -67,15 +70,22 @@ could have dropped different photos that shared a name. The script now compares 
 pictures look like, using a tiny fingerprint of each one. It skipped 111 files, and the frame
 ended up with 60 photos.
 
+The most humbling bug was a screen that kept turning off. I had already built the fix, but
+the new version had never made it onto the tablet. Check what is installed before you debug it.
+
 Midnight was the fun one to test. Nobody wants to wait up for a bug, so I ran copies of the
 app with the clock faked to just before twelve.
 
 ## Moving into the Future
 
-I'd design for the person adding photos sooner. Today that takes a PC, a cable and a script,
-which suits me and nobody else. The next version should let the owner scan a code on the
-frame and send photos straight from their phone over home Wi-Fi. That is planned, not built.
+The frame is finished, but I have ideas for where it goes next.
 
-I'd also check what was actually installed before debugging it. I spent time on a screen that
-kept turning off after I had already built the fix, because the new version had never made it
-onto the tablet.
+The big one is adding photos from a phone. Today that takes a PC, a cable and a script, which
+suits me but not the person who owns the frame. I want them to scan a code on the frame, pick
+their photos and send them over home Wi-Fi, with no app to install.
+
+After that, I'd like a settings screen for how long the photos and the clock stay up, and
+holiday versions of the clock scene, like snow at Christmas or bats at Halloween.
+
+None of that is built yet, and the frame doesn't need it to do its job. That is what I like
+about giving old hardware a second life: it's useful today, and there's still room to play.
