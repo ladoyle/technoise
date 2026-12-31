@@ -17,16 +17,17 @@ The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel
 
 ## Spark
 
-The idea started with two things: a tablet I already had, and someone in the family who
-loves Cinderella. I wanted to turn one into a gift for the other.
+Christmas is a time of giving, so I wanted to give a heartfelt gift by making something for a
+loved one. That's when the idea of turning an old tablet into a personalized gift came to me.
 
 An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
-The battery on mine holds a little over half of what it did new, but that hardly matters on
-something that stays plugged in. What it didn't need was the rest of Android.
+What it didn't need was the rest of Android. The one part I still need to watch is the
+battery, which holds a little over half of what it did new.
 
 I also wanted a gift that didn't come with chores. That meant no account, no cloud album and
-no network connection needed to show a picture. The Cinderella theme gave the project its
-name, and it gave me the idea I liked most: a clock where something happens at midnight.
+no network connection needed to show a picture. And because it was a gift, I wanted it to feel
+personal. My loved one adores Cinderella, so I gave the frame its name and its own storybook
+animations.
 
 ## Approach
 
@@ -41,8 +42,8 @@ carriage turns into a pumpkin and the horses turn into mice.
 
 I built it with Claude Code, which let me spend my time on the parts that needed taste. I
 handled the tablet itself and judged the look by eye. The title screen began as a pixel glass
-slipper and ended up as the name in big pixel letters. The clock's digits, castle and
-carriage all changed after I saw them mocked up.
+slipper and ended up as the name in big pixel letters. The clock began as nothing but digits,
+and it was seeing that mockup that made me add the castle and carriage.
 
 I started on a Tuesday evening and had a finished frame that Saturday night, six days before
 Christmas.
@@ -62,23 +63,22 @@ Getting Android off the tablet was harder than writing the app. The device page 
 unlock guide that no longer exists, so I relied on a forum post from someone with the same
 firmware build. Windows had no driver for the tablet's bootloader mode. Then the installer
 lost its connection partway through, probably because I pressed a button on the tablet while
-files were still copying. The second time I kept my hands off it and it finished.
+files were still copying. The second time I kept my hands off it and it finished correctly.
 
 The photos had their own surprise. The real folder held 165 files, and many were copies of
 the same picture under different names. Matching on file name would have missed those and
-could have dropped different photos that shared a name. The script now compares what the
-pictures look like, using a tiny fingerprint of each one. It skipped 111 files, and the frame
-ended up with 60 photos.
+could have dropped different photos that shared a name. The script now gives each photo a
+fingerprint instead: it shrinks the picture to a tiny grayscale thumbnail and turns the
+pattern of light and dark into 64 ones and zeros. If two fingerprints are nearly identical,
+the photos are treated as copies and only the largest one is kept. It skipped 111 files, and
+the frame ended up with 60 photos.
 
-The most humbling bug was a screen that kept turning off. I had already built the fix, but
-the new version had never made it onto the tablet. Check what is installed before you debug it.
-
-Midnight was the fun one to test. Nobody wants to wait up for a bug, so I ran copies of the
+Midnight was the fun feature to test. Nobody wants to wait up for a bug, so I ran copies of the
 app with the clock faked to just before twelve.
 
 ## Moving into the Future
 
-The frame is finished, but I have ideas for where it goes next.
+The frame is finally finished, but I still have plenty of fun ideas for where it goes next.
 
 The big one is adding photos from a phone. Today that takes a PC, a cable and a script, which
 suits me but not the person who owns the frame. I want them to scan a code on the frame, pick
@@ -87,5 +87,9 @@ their photos and send them over home Wi-Fi, with no app to install.
 After that, I'd like a settings screen for how long the photos and the clock stay up, and
 holiday versions of the clock scene, like snow at Christmas or bats at Halloween.
 
-None of that is built yet, and the frame doesn't need it to do its job. That is what I like
-about giving old hardware a second life: it's useful today, and there's still room to play.
+I also need to look after the battery. Old batteries that stay plugged in for long periods can
+start to swell, which is dangerous, so I want a safer long-term answer than leaving it on the
+charger.
+
+None of that is done yet, but the frame already does its job. That is what I like about giving
+old hardware a second life: it's useful today, and there's still room to play.
