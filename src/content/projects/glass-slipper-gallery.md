@@ -12,7 +12,7 @@ cover:
 
 An old tablet can still be a good gift using some modern software tricks.
 My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member in time for Christmas.
-It now runs Linux and launches a single app at start-up:
+After about 3 days of work, I now have a phablet that runs Linux and launches a single app at start-up:
 The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel-art clock between photos.
 
 ## Spark
