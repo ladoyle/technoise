@@ -103,7 +103,7 @@ adb push your-app.click /home/phablet/Downloads/your-app.click
 adb shell gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click --method com.lomiri.click.Install /home/phablet/Downloads/your-app.click
 ```
 
-Replace `your-app.click` with the path to the package you built.
+Replace `your-app.click` with the path to the package you built. The `phablet` in these paths is Ubuntu Touch's default user. The OS mostly runs on phone-tablets, but I read it as photo-tablet.
 
 ## How the slideshow works
 

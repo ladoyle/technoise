@@ -11,7 +11,7 @@ cover:
 ---
 
 An old tablet can be a good gift when using some modern software tricks to repurpose it.
-My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member for Christmas as a personalized phablet.
+My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member for Christmas as a personalized digital photo frame.
 After about 5 days of work, I created an amazing digital photo frame just in time for the holiday.
 It runs Linux and a single app at start-up:
 The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel-art clock between photos.
@@ -20,6 +20,7 @@ The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel
 
 Christmas is a time of giving and family, so I wanted to make something special for a loved one that was personalized to them.
 When I saw my old tablet sitting in the closet the idea of turning it into a "phablet" came to me.
+The word usually means a phone-tablet, but mine is a photo-tablet.
 
 An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
 With a little scrubbing I could easily get rid of the Android OS, and create the gift.
