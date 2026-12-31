@@ -19,7 +19,7 @@ The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel
 ## Spark
 
 Christmas is a time of giving and family, so I wanted to make something special for a loved one that was personalized to them.
-When I saw my old tablet sitting in the closet the idea of turning it into a phablet came to me.
+When I saw my old tablet sitting in the closet the idea of turning it into a "phablet" came to me.
 
 An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
 With a little scrubbing I could easily get rid of the Android OS, and create the gift.
@@ -33,7 +33,7 @@ animations.
 ## Approach
 
 I replaced Android with Ubuntu Touch, a version of Linux with an official port for this exact
-tablet, and built one small full-screen app for it. The app shows 12 shuffled photos for 10
+tablet, and built one small full-screen app, Glass Slipper Gallery. The app shows 12 shuffled photos for 10
 seconds each, gives the screen to the clock for a minute, then starts again. The photos live
 on the tablet, and the app opens by itself after a restart once the PIN is entered.
 
@@ -89,7 +89,7 @@ After that, I'd like a settings screen for how long the photos and the clock sta
 holiday versions of the clock scene, like snow at Christmas or bats at Halloween.
 
 I also need to look after the battery. Old batteries that stay plugged in for long periods can
-start to swell, which is dangerous, so I want a safer long-term answer than leaving it on the
+start to swell, which is dangerous, so I want a safer longer-term answer than leaving it on the
 charger. This is a simple job for a trained phone/tablet repair specialist.
 
 Those will be exciting new features coming soon, but for now, my family loves the photos and Cinderella animations.
