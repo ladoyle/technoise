@@ -10,23 +10,24 @@ cover:
   src: ../../assets/covers/glass-slipper-gallery-cover.webp
 ---
 
-An old tablet can still be a good gift using some modern software tricks.
-My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member in time for Christmas.
-After about 3 days of work, I now have a phablet that runs Linux and launches a single app at start-up:
+An old tablet can be a good gift when using some modern software tricks to repurpose it.
+My tablet is a Lenovo Tab M10 HD which I wanted to gift to a family member for Christmas as a personalized phablet.
+After about 5 days of work, I created an amazing digital photo frame just in time for the holiday.
+It runs Linux and a single app at start-up:
 The Glass Slipper Gallery - a digital photo frame with a Cinderella themed pixel-art clock between photos.
 
 ## Spark
 
-Christmas is a time of giving, so I wanted to give a heartfelt gift by making something for a
-loved one. That's when the idea of turning an old tablet into a personalized gift came to me.
+Christmas is a time of giving and family, so I wanted to make something special for a loved one that was personalized to them.
+When I saw my old tablet sitting in the closet the idea of turning it into a phablet came to me.
 
 An old tablet already has what a photo frame needs: a decent screen, storage and a charger.
-What it didn't need was the rest of Android. The one part I still need to watch is the
-battery, which holds a little over half of what it did new.
+With a little scrubbing I could easily get rid of the Android OS, and create the gift.
+The one part I still need to watch is the battery, which is worn and could go bad soon.
 
-I also wanted a gift that didn't come with chores. That meant no account, no cloud album and
+When giving a gift, I don't want to also give chores. For this project, that meant no account, no cloud album and
 no network connection needed to show a picture. And because it was a gift, I wanted it to feel
-personal. My loved one adores Cinderella, so I gave the frame its name and its own storybook
+personal. This person adores Cinderella, so I gave the frame its name and its own storybook
 animations.
 
 ## Approach
@@ -63,7 +64,7 @@ Getting Android off the tablet was harder than writing the app. The device page 
 unlock guide that no longer exists, so I relied on a forum post from someone with the same
 firmware build. Windows had no driver for the tablet's bootloader mode. Then the installer
 lost its connection partway through, probably because I pressed a button on the tablet while
-files were still copying. The second time I kept my hands off it and it finished correctly.
+files were still copying. Oops! The second time I kept my hands off it and it finished correctly.
 
 The photos had their own surprise. The real folder held 165 files, and many were copies of
 the same picture under different names. Matching on file name would have missed those and
@@ -71,25 +72,25 @@ could have dropped different photos that shared a name. The script now gives eac
 fingerprint instead: it shrinks the picture to a tiny grayscale thumbnail and turns the
 pattern of light and dark into 64 ones and zeros. If two fingerprints are nearly identical,
 the photos are treated as copies and only the largest one is kept. It skipped 111 files, and
-the frame ended up with 60 photos.
+the frame ended up with the exact right 60 photos.
 
 Midnight was the fun feature to test. Nobody wants to wait up for a bug, so I ran copies of the
-app with the clock faked to just before twelve.
+app with the clock faked to just before twelve. Sneaky testing because we all need sleep.
 
 ## Moving into the Future
 
-The frame is finally finished, but I still have plenty of fun ideas for where it goes next.
+The frame is finally finished and gifted, but I still have plenty of fun ideas for where it goes next.
 
 The big one is adding photos from a phone. Today that takes a PC, a cable and a script, which
 suits me but not the person who owns the frame. I want them to scan a code on the frame, pick
 their photos and send them over home Wi-Fi, with no app to install.
 
-After that, I'd like a settings screen for how long the photos and the clock stay up, and
+After that, I'd like a settings screen for how long the photos and the clock stay up along with
 holiday versions of the clock scene, like snow at Christmas or bats at Halloween.
 
 I also need to look after the battery. Old batteries that stay plugged in for long periods can
 start to swell, which is dangerous, so I want a safer long-term answer than leaving it on the
-charger.
+charger. This is a simple job for a trained phone/tablet repair specialist.
 
-None of that is done yet, but the frame already does its job. That is what I like about giving
-old hardware a second life: it's useful today, and there's still room to play.
+Those will be exciting new features coming soon, but for now, my family loves the photos and Cinderella animations.
+That's something really awesome about old hardware: it's useful today, and there's still room to play.
