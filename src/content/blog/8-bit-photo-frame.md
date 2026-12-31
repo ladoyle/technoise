@@ -1,5 +1,5 @@
 ---
-title: "Turn an old tablet into an 8-bit photo frame"
+title: "8-Bit Photo Frame"
 description: "How I replaced Android on an old Lenovo tablet with Ubuntu Touch and turned it into an offline photo frame with a pixel-art clock."
 pubDate: 2026-12-30
 tags: [ubuntu-touch, qml, pixel-art]
@@ -10,7 +10,7 @@ cover:
 
 An old tablet is a good screen attached to software that has stopped being useful. Replace the software and you have a photo frame that needs no account, no subscription and no internet connection. Biggest bonus: you get to decide what it looks like.
 
-I did this with a Lenovo Tab M10 HD, as a Christmas gift for a family member who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage even turns into a pumpkin and the horses turn into mice.
+I did this with a Lenovo Tab M10 HD as a Christmas gift for a family member who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage even turns into a pumpkin and the horses turn into mice.
 
 ![An 8-bit night scene showing 8:15 PM and the date above a castle, with a white carriage and two horses crossing in front.](../../assets/tablet-frame-storybook-clock.png)
 
@@ -20,7 +20,7 @@ The code came together quickly. Most of my trouble came from drivers, permission
 
 The whole project depends on one question: does a Linux port exist for your exact model? Look it up on the [Ubuntu Touch device list](https://devices.ubuntu-touch.io/) before you do anything else. Match the model code in **Settings > About tablet**, not the name on the box, because tablets sold under the same name can have different hardware.
 
-Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen, which has an [Ubuntu Touch port](https://devices.ubuntu-touch.io/device/amar-row-wifi) that starts from stock Android 11.
+Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen, which does have an [Ubuntu Touch port](https://devices.ubuntu-touch.io/device/amar-row-wifi) that starts from stock Android 11.
 
 If your model isn't listed by Ubuntu Touch, this tutorial might not work for you, but you can still borrow the artwork ideas below.
 
@@ -47,7 +47,7 @@ cd glass-slipper-gallery/app
 clickable build
 ```
 
-This produces a `.click` package. Two things tripped me up:
+This produces a `.click` package. Here, two things tripped me up:
 
 - **Docker Desktop.** `clickable setup` failed because it looks for a Docker service inside WSL, and Docker Desktop runs on the Windows side. If `docker run hello-world` works, skip the setup step and turn off Clickable's own check:
 
@@ -55,13 +55,15 @@ This produces a `.click` package. Two things tripped me up:
   export CLICKABLE_SKIP_DOCKER_CHECKS=1
   ```
 
+If you don't have docker on WSL2, install it now.
+
 - **The policy version.** On the 24.04 framework, the app's AppArmor file needs `"policy_version": 2404.1`. I tried `20.04` and `24.04` first, and both were wrong.
 
-The app also asks for `picture_files_read`, a permission [reserved for apps such as galleries](https://docs.ubports.com/en/latest/appdev/platform/apparmor.html). The store would review that by hand. For your own tablet, `skip_review: true` in `clickable.yaml` gets you past the build check.
+The app also asks for `picture_files_read`, a permission [reserved for apps such as galleries](https://docs.ubports.com/en/latest/appdev/platform/apparmor.html). The store would review that by hand, but for your own tablet, `skip_review: true` in `clickable.yaml` gets you past the build check.
 
 ## Unlock the bootloader
 
-**This erases everything on the tablet, and flashing the wrong thing can leave it unusable.** Copy off anything you want to keep.
+**This erases everything on the tablet, and flashing the wrong thing can leave it unusable.** Copy off anything you want to keep before proceeding.
 
 1. Tap **Build number** seven times in **Settings > About tablet** to turn on Developer options.
 2. Turn on **USB debugging** and **OEM unlocking**. If OEM unlocking is greyed out, connect to Wi-Fi first.
@@ -86,7 +88,7 @@ My tablet then stalled at a boot menu, and `fastboot reboot` got it moving.
 
 The wipe resets your settings, so turn USB debugging back on and set the USB mode to PTP again. Then open the UBports Installer, choose the 24.04 stable channel and tick **Erase user data**.
 
-Now leave the tablet alone. Partway through, it shows a recovery menu with a Reboot option. I pressed it while files were still copying, and that is probably what dropped the connection. I closed the installer, opened it again, and touched nothing. This time, it finished without issue.
+Now leave the tablet alone. Partway through, it shows a recovery menu with a Reboot option. I pressed it while files were still copying, and that is probably what dropped my connection. I closed the installer, opened it again, and touched nothing. This time, it finished without issue.
 
 If it sits on "waiting for the device", another copy of `adb` may be in the way. Try `adb kill-server`.
 
@@ -187,7 +189,7 @@ For animation, two frames are enough. The horses switch between two leg position
 
 Don't sit up until midnight to test something like this. Run the app with a faked clock, so you can get some sleep.
 
-This is also where I wanted to spend my time. I built the project with Claude Code, but no tool could tell me when the castle was too big or the carriage was the wrong colour. I looked at a mockup, changed something and looked again. The digits, shadows, castle and carriage all changed that way.
+These animations is the main place that I wanted to spend my time. I built the project with Claude Code, but no tool could tell me when the castle was too big or the carriage was the wrong colour. I looked at a mockup, changed something and looked again. The digits, shadows, castle and carriage all evolved that way.
 
 ## Add your photos
 
@@ -242,7 +244,7 @@ I didn't time the planning, the artwork or the testing on the tablet, so don't r
 
 Fork the [repo](https://github.com/ladoyle/glass-slipper-gallery), change the settings, and swap my castle for something the person you're building it for would recognise. If your screen isn't 1280x800, the clock scene scales to fit, but check that your pixels still look even.
 
-There is probably a tablet in a drawer near you that still has a perfectly good screen. Look up its model code tonight and see if it has a port.
+There is probably a tablet in a drawer near you that still has a perfectly good screen. Look up its model code and see what is possible for you.
 
 ## Links
 
