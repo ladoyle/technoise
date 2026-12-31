@@ -8,9 +8,9 @@ cover:
   src: ../../assets/covers/old-tablet-8-bit-photo-frame-cover.webp
 ---
 
-An old tablet is a good screen attached to software that has stopped being useful. Replace the software and you have a photo frame that needs no account, no subscription and no internet connection, and you get to decide what it looks like.
+An old tablet is a good screen attached to software that has stopped being useful. Replace the software and you have a photo frame that needs no account, no subscription and no internet connection. Biggest bonus: you get to decide what it looks like.
 
-I did this with a Lenovo Tab M10 HD, as a Christmas gift for a family member who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage turns into a pumpkin.
+I did this with a Lenovo Tab M10 HD, as a Christmas gift for a family member who loves Cinderella. It shows a shuffled round of 12 photos, then a storybook clock for a minute, then the next round. At midnight the carriage even turns into a pumpkin and the horses turn into mice.
 
 ![An 8-bit night scene showing 8:15 PM and the date above a castle, with a white carriage and two horses crossing in front.](../../assets/tablet-frame-storybook-clock.png)
 
@@ -20,11 +20,11 @@ The code came together quickly. Most of my trouble came from drivers, permission
 
 The whole project depends on one question: does a Linux port exist for your exact model? Look it up on the [Ubuntu Touch device list](https://devices.ubuntu-touch.io/) before you do anything else. Match the model code in **Settings > About tablet**, not the name on the box, because tablets sold under the same name can have different hardware.
 
-Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen. It has an [Ubuntu Touch port](https://devices.ubuntu-touch.io/device/amar-row-wifi) that starts from stock Android 11.
+Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen, which has an [Ubuntu Touch port](https://devices.ubuntu-touch.io/device/amar-row-wifi) that starts from stock Android 11.
 
-If your model isn't listed, stop here and use a kiosk or slideshow app on Android. You can still borrow the artwork ideas below.
+If your model isn't listed by Ubuntu Touch, this tutorial might not work for you, but you can still borrow the artwork ideas below.
 
-Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. Short battery life matters little for a frame that stays plugged in, but swelling matters a lot, and old batteries left on a charger for long periods can start to swell. If the case is lifting or the screen is bulging, don't use the tablet. Keep checking after the frame is up, and have a repair specialist deal with a battery that worries you.
+Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. Short battery life matters little for a frame that stays plugged in, but swelling matters a lot. Old batteries left on a charger for long periods can start to bloat, which is dangerous. If the case is lifting or the screen is bulging, replace the battery before continuing. Keep checking after the frame is up, and have a repair specialist deal with a battery that worries you.
 
 ## What you need
 
@@ -76,7 +76,7 @@ fastboot flashing unlock_critical
 
 Confirm on the tablet's screen when it asks.
 
-That last command is specific to my tablet. I found it in a forum post from someone on the same firmware, and another owner reported using plain `fastboot flashing unlock`. Look up what works for your model before you run either one.
+That last command is specific to my tablet. I found it in a forum post from someone on the same firmware, and another owner reported using plain `fastboot flashing unlock`. Look up what works for your model to ensure you're using the right one.
 
 If `fastboot devices` prints nothing on Windows, you're probably missing a driver. Open Device Manager, find the "Android" device with the yellow triangle, and choose **Update driver > Let me pick > Android Device > Android Bootloader Interface**.
 
@@ -86,19 +86,19 @@ My tablet then stalled at a boot menu, and `fastboot reboot` got it moving.
 
 The wipe resets your settings, so turn USB debugging back on and set the USB mode to PTP again. Then open the UBports Installer, choose the 24.04 stable channel and tick **Erase user data**.
 
-Now leave the tablet alone. Partway through, it shows a recovery menu with a Reboot option. I pressed it while files were still copying, and that is probably what dropped the connection. I closed the installer, opened it again, touched nothing, and it finished.
+Now leave the tablet alone. Partway through, it shows a recovery menu with a Reboot option. I pressed it while files were still copying, and that is probably what dropped the connection. I closed the installer, opened it again, and touched nothing. This time, it finished without issue.
 
 If it sits on "waiting for the device", another copy of `adb` may be in the way. Try `adb kill-server`.
 
-When the tablet starts, set up Wi-Fi and the time zone, then turn on Developer mode. It requires a PIN, and that has a consequence later.
+When the tablet starts, set up Wi-Fi and the time zone, then turn on Developer mode. This does require a PIN, and that has a consequence later.
 
 ## Install the app
 
 If Clickable can see your tablet, `clickable install` does the whole job. Mine was only visible to Windows, so I copied the package over and installed it by hand. Older guides use `pkcon` for this, but it wasn't there on my 24.04 install. This worked instead:
 
 ```sh
-adb push your-app.click /home/phablet/Downloads/gsg.click
-adb shell gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click --method com.lomiri.click.Install /home/phablet/Downloads/gsg.click
+adb push your-app.click /home/phablet/Downloads/your-app.click
+adb shell gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click --method com.lomiri.click.Install /home/phablet/Downloads/your-app.click
 ```
 
 Replace `your-app.click` with the path to the package you built.
@@ -185,7 +185,7 @@ For animation, two frames are enough. The horses switch between two leg position
 
 ![The same 8-bit scene at 12:00 AM, with a pumpkin where the carriage was and two brown mice in place of the horses.](../../assets/tablet-frame-midnight.png)
 
-Don't sit up until midnight to test something like this. Run the app with a faked clock, as I did.
+Don't sit up until midnight to test something like this. Run the app with a faked clock, so you can get some sleep.
 
 This is also where I wanted to spend my time. I built the project with Claude Code, but no tool could tell me when the castle was too big or the carriage was the wrong colour. I looked at a mockup, changed something and looked again. The digits, shadows, castle and carriage all changed that way.
 
@@ -201,7 +201,12 @@ sudo apt install imagemagick libheif-plugin-libde265
 
 Run it from the root of the repo. It converts each photo to JPEG, turns it the right way up, shrinks it to 1280 pixels on the longest side and copies it across.
 
-It also skips duplicates by comparing how pictures look instead of what they're called. I'm glad it does: my folder had 165 files in it, and 111 were copies.
+Photo de-duplication is a common problem especially if you're going to just dump large file albums into the frame.
+Therefore, I built the push-photos script to skip duplicates by creating individual fingerprints and comparing with what the frame already held.
+The script turns photos to grayscale and shrinks them into a 64-bits to compare.
+If too many bits match, then it found a duplicate and the photo is skipped.
+This handles most scenarios of multiple photos with the same name or even multi-snapshot photos of the same image.
+I tested this by placing 165 files into my upload folder with dozens of copies, and my script caught them all.
 
 ## Start on boot
 
@@ -215,11 +220,13 @@ adb shell 'XDG_RUNTIME_DIR=/run/user/$(id -u) systemctl --user enable glass-slip
 
 The `XDG_RUNTIME_DIR` part is there because `adb shell` runs outside the desktop session, and `systemctl --user` can't find it otherwise.
 
-Remember the PIN? After a restart, someone has to enter it before the frame opens. I kept it so that Developer mode could stay on for adding photos. If you give the frame away, include the PIN.
+Remember the PIN? After a restart, someone has to enter it before the frame opens. I kept it so that Developer mode could stay on for adding photos or newer versions of the same app. If you give the frame away, don't forget the PIN ;).
 
 ## How long it took
 
-I kept a log as I went. It took five days from start to finish, and I worked on it on four of them. These are the parts I timed:
+I kept a log as I went, and it took five days from start to finish with each being only a few hours at night.
+
+These are the parts I timed:
 
 | Stage | Time |
 |---|---|
@@ -229,7 +236,7 @@ I kept a log as I went. It took five days from start to finish, and I worked on 
 | Install Ubuntu Touch, including the dropped connection | about 2 hours |
 | Write the photo upload script | about 11 minutes |
 
-I didn't time the planning, the artwork or the testing on the tablet, so don't read this as a total. It does show where the friction is. Getting Ubuntu Touch onto the tablet took about twelve times as long as writing the first version of the app.
+I didn't time the planning, the artwork or the testing on the tablet, so don't read this as a total. It does show where the friction is. Getting Ubuntu Touch onto the tablet took about twelve times as long as writing the first version of the app!
 
 ## Make it yours
 
