@@ -24,7 +24,7 @@ Mine is the TB-X306F, the Wi-Fi version with 4 GB of RAM and a 1280x800 screen, 
 
 If your model isn't listed by Ubuntu Touch, this tutorial might not work for you, but you can still borrow the artwork ideas below.
 
-Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. Short battery life matters little for a frame that stays plugged in, but swelling matters a lot. Old batteries left on a charger for long periods can start to bloat, which is dangerous. If the case is lifting or the screen is bulging, replace the battery before continuing. Keep checking after the frame is up, and have a repair specialist deal with a battery that worries you.
+Look at the battery too. Mine held an estimated 53 to 57% of its original capacity. Short battery life matters little for a frame that stays plugged in, but swelling matters a lot. Old batteries left on a charger for long periods can start to bloat, which is dangerous. If the case is lifting or the screen is bulging, stop using the tablet and take it to a repair specialist. Keep checking after the frame is up.
 
 ## What you need
 
@@ -103,7 +103,7 @@ adb push your-app.click /home/phablet/Downloads/your-app.click
 adb shell gdbus call --system --dest com.lomiri.click --object-path /com/lomiri/click --method com.lomiri.click.Install /home/phablet/Downloads/your-app.click
 ```
 
-Replace `your-app.click` with the path to the package you built.
+Replace `your-app.click` with your package's file name, and run this from the folder it's in.
 
 ## How the slideshow works
 
@@ -189,7 +189,7 @@ For animation, two frames are enough. The horses switch between two leg position
 
 Don't sit up until midnight to test something like this. Run the app with a faked clock, so you can get some sleep.
 
-These animations is the main place that I wanted to spend my time. I built the project with Claude Code, but no tool could tell me when the castle was too big or the carriage was the wrong colour. I looked at a mockup, changed something and looked again. The digits, shadows, castle and carriage all evolved that way.
+These animations are where I wanted to spend my time. I built the project with Claude Code, but no tool could tell me when the castle was too big or the carriage was the wrong colour. I looked at a mockup, changed something and looked again. The digits, shadows, castle and carriage all evolved that way.
 
 ## Add your photos
 
@@ -205,7 +205,7 @@ Run it from the root of the repo. It converts each photo to JPEG, turns it the r
 
 Photo de-duplication is a common problem especially if you're going to just dump large file albums into the frame.
 Therefore, I built the push-photos script to skip duplicates by creating individual fingerprints and comparing with what the frame already held.
-The script turns photos to grayscale and shrinks them into a 64-bits to compare.
+The script turns photos to grayscale and shrinks them into a 64-bit fingerprint to compare.
 If too many bits match, then it found a duplicate and the photo is skipped.
 This handles most scenarios of multiple photos with the same name or even multi-snapshot photos of the same image.
 I tested this by placing 165 files into my upload folder with dozens of copies, and my script caught them all.
